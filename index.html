@@ -660,7 +660,7 @@ function investarMetrics(items) {
 }
 
 function investarMetric(source, label, pattern, unit) {
-  const match = new RegExp('(?:' + pattern + ')[ \\t*]*(?:(?:tercatat|sebesar|sekitar|mencapai|menjadi|adalah)[ \\t*]+)*[:=]?[ \\t*]*(' + unit + ')', 'iu').exec(source);
+  const match = new RegExp('(?:' + pattern + ')[ \\t*]*(?:(?:tercatat|sebesar|sekitar|mencapai|menjadi|adalah|kini|berpotensi|hingga|at|of|stood at|reached)[ \\t*]+)*[:=]?[ \\t*]*(' + unit + ')', 'iu').exec(source);
   return match ? {label, ...investarMatchRange(match, 1)} : null;
 }
 
@@ -670,9 +670,9 @@ const INVESTAR_AMOUNT = '(?:Rp|IDR|US\\$|USD|€|EUR|\\$)[ \\t]*[+−-]?\\d[\\d.
 
 function investarCollectMetrics(source) {
   const definitions = [
-    ['Free Float', 'free[ \\t]+float(?:[ \\t]+[A-Z]{4}(?=[ \\t]+(?:tercatat|sebesar|mencapai|menjadi)))?', INVESTAR_PERCENT],
+    ['Free Float', 'free[ \\t]+float(?:[ \\t]+[A-Z]{4}(?=[ \\t]+(?:tercatat|sebesar|mencapai|menjadi|adalah|kini|berpotensi|hingga)))?', INVESTAR_PERCENT],
     ['Haircut KPEI', 'haircut KPEI(?: atas saham [A-Z]{4})?(?: kini)?(?: berpotensi)?', INVESTAR_PERCENT],
-    ['Konsentrasi kepemilikan', '(?:konsentrasi kepemilikan(?: saham)?|HSC concentration)(?:[ \\t]+[A-Z]{4}(?=[ \\t]+(?:tercatat|sebesar|mencapai|menjadi)))?', INVESTAR_PERCENT],
+    ['Konsentrasi kepemilikan', '(?:konsentrasi kepemilikan(?: saham)?|HSC concentration|ownership concentration)(?:[ \\t]+[A-Z]{4}(?=[ \\t]+(?:tercatat|sebesar|mencapai|menjadi|adalah|kini|berpotensi|hingga)))?', INVESTAR_PERCENT],
     ['ROE', '\\bROE\\b', INVESTAR_PERCENT],
     ['PER', '\\bPER\\b', INVESTAR_MULTIPLE],
     ['ADTV', '(?:rata-rata nilai transaksi harian|\\bADTV\\b|average daily trading value)', INVESTAR_AMOUNT],
@@ -712,7 +712,7 @@ function investarOwnership(source, metrics, editable) {
   const threshold = investarMetric(source, 'Ambang HSC', 'ambang(?:[ \\t]+HSC)?', INVESTAR_PERCENT);
   return metrics.filter(metric => ['Free Float', 'Konsentrasi kepemilikan'].includes(metric.label)).map(metric => {
     const amount = percentage(metric.value);
-    if (amount < 0 || amount > 100) return '';
+    if (!Number.isFinite(amount) || amount < 0 || amount > 100) return '';
     let segments = [[amount, '#5B9BFF'], [100 - amount, '#345783']];
     let caption = '0% &nbsp; | &nbsp; 100%';
     const level = threshold && percentage(threshold.value);
@@ -797,14 +797,22 @@ function investarHttps(value) {
   }
 }
 
-function campaignCtaUrl(subject){return fixedCampaignLinks.investarCtaUrl;}
+function campaignCtaUrl(subject,source=''){
+ const raw=String(source||subject||'').replace(/[*_#]/g,'');
+ const ticker=raw.match(/\b(?:IDX\s*[:/\-]\s*|saham\s+|emiten\s+)([A-Z]{4})\b/)?.[1]||String($('investarTicker').value||'').trim().toUpperCase();
+ const topics=[[/\bHSC\b|haircut KPEI/i,'strategi kepemilikan saham, free float, dan likuiditas'],[/fundraising|pendanaan|rights issue|private placement/i,'strategi pendanaan dan aksi korporasi'],[/valuasi|valuation/i,'valuasi dan daya tarik saham'],[/laba|earnings|kinerja keuangan|financial performance/i,'kinerja keuangan dan komunikasi investor'],[/likuiditas|liquidity|free float/i,'free float dan likuiditas saham'],[/investor relations|komunikasi investor/i,'strategi investor relations']];
+ const topic=topics.find(([pattern])=>pattern.test(raw))?.[1]||'layanan advisory yang disampaikan melalui email';
+ const date=raw.match(/\b\d{1,2}(?:\s*(?:atau|dan|or|and|[-–])\s*\d{1,2})?\s+(?:Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+20\d{2}\b/i)?.[0];
+ const message='Halo InveStar, saya tertarik berdiskusi mengenai '+topic+(/^[A-Z]{4}$/.test(ticker)?' untuk '+ticker:'')+'. '+(date?'Apakah tersedia jadwal pada '+date+'?':'Mohon informasi jadwal diskusi yang tersedia.')+' Terima kasih.';
+ return fixedCampaignLinks.investarCtaUrl+'?text='+encodeURIComponent(message);
+}
 function campaignCta(subject, existing=false){
  const mode=$('investarCtaMode').value, href=campaignCtaUrl(subject);
  if(mode==='hide'||!href)return '';
  return investarEmailButton(href,$('investarCtaLabel').value.trim()||'Jadwalkan Diskusi');
 }
-function campaignCtaRow(subject, existing=false, padClass='pad'){
- const href=campaignCtaUrl(subject), mode=$('investarCtaMode').value;
+function campaignCtaRow(subject, existing=false, padClass='pad',source=''){
+ const href=campaignCtaUrl(subject,source), mode=$('investarCtaMode').value;
  if(!href||mode==='hide')return '';
  const label=esc($('investarCtaLabel').value.trim()||'Jadwalkan Diskusi');
  return '<tr><td class="'+padClass+' mobile-cta" style="padding:12px 30px 0"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%"><tr><td align="center" bgcolor="#245BA0" style="background-color:#245BA0;border-radius:6px;mso-padding-alt:14px 18px"><a href="'+attr(href)+'" style="display:block;padding:14px 18px;color:#FFFFFF;font-size:15px;line-height:20px;font-weight:bold;text-decoration:none;text-align:center">'+label+'</a></td></tr></table></td></tr>';
@@ -976,7 +984,7 @@ function astraEmail(source,plan,preview){
  const pdf=investarHttps($('investarPdf').value.trim());
  const attachment=pdf?`<tr><td class="px" style="padding:16px 30px"><a href="${attr(pdf)}" style="color:${fg};font-weight:bold;text-decoration:underline">Buka PDF</a></td></tr>`:'';
  const header=investarFill('header',{ticker_badge:bannerTicker(investarDetails(lines.map(l=>l.value), '').ticker,source)});
- const result=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title><style>.g{border-right:1px solid #123566;border-bottom:1px solid #123566;font-size:1px;line-height:1px}@media only screen and (max-width:620px){.px{padding-left:18px!important;padding-right:18px!important;}img{max-width:100%!important;height:auto!important;}.px{padding-top:10px!important;padding-bottom:10px!important;}.mobile-cta{padding-top:6px!important;padding-bottom:2px!important;}}@media only screen and (max-width:620px){body,table,td{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}.email-frame,.email-frame .pad,.px{font-size:13px!important;line-height:1.5!important}.hero-title{font-size:28px!important;line-height:1.2!important;letter-spacing:-.5px!important}.h1{font-size:23px!important;line-height:1.25!important}[style*="font-size:14px"],[style*="font-size: 14px"]{font-size:13px!important;line-height:1.45!important}[style*="font-size:15px"],[style*="font-size: 15px"]{font-size:13px!important;line-height:1.45!important}[style*="font-size:16px"],[style*="font-size: 16px"]{font-size:13px!important;line-height:1.45!important}[style*="font-size:17px"],[style*="font-size: 17px"]{font-size:14px!important;line-height:1.45!important}[style*="font-size:18px"],[style*="font-size: 18px"]{font-size:14px!important;line-height:1.45!important}[style*="font-size:19px"],[style*="font-size: 19px"]{font-size:14px!important;line-height:1.45!important}[style*="font-size:20px"],[style*="font-size: 20px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:21px"],[style*="font-size: 21px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:22px"],[style*="font-size: 22px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:23px"],[style*="font-size: 23px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:24px"],[style*="font-size: 24px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:25px"],[style*="font-size: 25px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:26px"],[style*="font-size: 26px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:27px"],[style*="font-size: 27px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:28px"],[style*="font-size: 28px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:29px"],[style*="font-size: 29px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:30px"],[style*="font-size: 30px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:31px"],[style*="font-size: 31px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:32px"],[style*="font-size: 32px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:33px"],[style*="font-size: 33px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:34px"],[style*="font-size: 34px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:35px"],[style*="font-size: 35px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:36px"],[style*="font-size: 36px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:37px"],[style*="font-size: 37px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:38px"],[style*="font-size: 38px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:39px"],[style*="font-size: 39px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:40px"],[style*="font-size: 40px"]{font-size:28px!important;line-height:1.45!important} .hero-title[style]{font-size:28px!important;line-height:1.2!important}.h1[style]{font-size:23px!important;line-height:1.25!important}}</style></head><body style="margin:0;padding:0;background:#f1f3f5"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:12px 4px"><!--[if mso]><table role="presentation" width="600"><tr><td><![endif]--><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#FFFFFF" style="max-width:600px;width:100%;background:#FFFFFF">${header}${rows}${campaignCtaRow(subject,false,'px')}${attachment}${(/investar/i.test(source)||socialFields.some(([,id])=>investarHttps($(id).value)))?investarFill('footer',{signoff:''}):''}</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`;
+ const result=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title><style>.g{border-right:1px solid #123566;border-bottom:1px solid #123566;font-size:1px;line-height:1px}@media only screen and (max-width:620px){.px{padding-left:18px!important;padding-right:18px!important;}img{max-width:100%!important;height:auto!important;}.px{padding-top:10px!important;padding-bottom:10px!important;}.mobile-cta{padding-top:6px!important;padding-bottom:2px!important;}}@media only screen and (max-width:620px){body,table,td{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}.email-frame,.email-frame .pad,.px{font-size:13px!important;line-height:1.5!important}.hero-title{font-size:28px!important;line-height:1.2!important;letter-spacing:-.5px!important}.h1{font-size:23px!important;line-height:1.25!important}[style*="font-size:14px"],[style*="font-size: 14px"]{font-size:13px!important;line-height:1.45!important}[style*="font-size:15px"],[style*="font-size: 15px"]{font-size:13px!important;line-height:1.45!important}[style*="font-size:16px"],[style*="font-size: 16px"]{font-size:13px!important;line-height:1.45!important}[style*="font-size:17px"],[style*="font-size: 17px"]{font-size:14px!important;line-height:1.45!important}[style*="font-size:18px"],[style*="font-size: 18px"]{font-size:14px!important;line-height:1.45!important}[style*="font-size:19px"],[style*="font-size: 19px"]{font-size:14px!important;line-height:1.45!important}[style*="font-size:20px"],[style*="font-size: 20px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:21px"],[style*="font-size: 21px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:22px"],[style*="font-size: 22px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:23px"],[style*="font-size: 23px"]{font-size:16px!important;line-height:1.45!important}[style*="font-size:24px"],[style*="font-size: 24px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:25px"],[style*="font-size: 25px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:26px"],[style*="font-size: 26px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:27px"],[style*="font-size: 27px"]{font-size:20px!important;line-height:1.45!important}[style*="font-size:28px"],[style*="font-size: 28px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:29px"],[style*="font-size: 29px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:30px"],[style*="font-size: 30px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:31px"],[style*="font-size: 31px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:32px"],[style*="font-size: 32px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:33px"],[style*="font-size: 33px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:34px"],[style*="font-size: 34px"]{font-size:23px!important;line-height:1.45!important}[style*="font-size:35px"],[style*="font-size: 35px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:36px"],[style*="font-size: 36px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:37px"],[style*="font-size: 37px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:38px"],[style*="font-size: 38px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:39px"],[style*="font-size: 39px"]{font-size:28px!important;line-height:1.45!important}[style*="font-size:40px"],[style*="font-size: 40px"]{font-size:28px!important;line-height:1.45!important} .hero-title[style]{font-size:28px!important;line-height:1.2!important}.h1[style]{font-size:23px!important;line-height:1.25!important}}</style></head><body style="margin:0;padding:0;background:#f1f3f5"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:12px 4px"><!--[if mso]><table role="presentation" width="600"><tr><td><![endif]--><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#FFFFFF" style="max-width:600px;width:100%;background:#FFFFFF">${header}${rows}${campaignCtaRow(subject,false,'px',source)}${attachment}${(/investar/i.test(source)||socialFields.some(([,id])=>investarHttps($(id).value)))?investarFill('footer',{signoff:''}):''}</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`;
  return {html:corporateContrastHTML(result),subject,warnings:[],edits:preview?edits:null,source};
 }
 function baseInvestarEmail({preview = false} = {}) {
@@ -1073,7 +1081,7 @@ function baseInvestarEmail({preview = false} = {}) {
     }
   }
   if (!pdfRendered && investarHttps(pdfInput)) rows.push(attachment());
-  const ctaRow=campaignCtaRow(details.subject,discussionRendered);
+  const ctaRow=campaignCtaRow(details.subject,discussionRendered,'pad',source);
   if(ctaRow){const pdfIndex=rows.findIndex(row=>row.includes('aria-label="Buka website InveStar Consulting"'));rows.splice(pdfIndex<0?rows.length:pdfIndex,0,ctaRow);}
   const signoff = signoffIndex < 0 ? '' : lines.slice(signoffIndex).filter(line=>!/^\s*(?:salam hangat,?|investar(?: consulting)?)\s*$/i.test(line.value)).map(line=>editable(line,'Salam penutup')).join('<br>');
   rows.push(investarFill('footer', {signoff}));
@@ -1325,7 +1333,7 @@ function classicStudioDoc(d){
  });return out;
 }
 function classicStudioEmail(d,opts={}){
- const adaptive=studioPlan(classicStudioSource(d));if(adaptive.adaptive){const out=classicStudioDoc(d);const gap={compact:8,comfortable:16,airy:24}[adaptive.density]||16;out.blocks.forEach(b=>{if(['paragraph','greeting','heading'].includes(b.type))b.style={fontFamily:adaptive.font==='serif'?'Georgia':'Arial',padTop:gap,...b.style};});return render(out,out.design.palet,out.design.layout,out.design.accent,opts);}
+ const adaptive=studioPlan(classicStudioSource(d));if(adaptive.adaptive){const out=classicStudioDoc(d);out.blocks.forEach(b=>{if(b.type==='cta'&&/^https:\/\/wa\.me\/6285117557681(?:[/?]|$)/i.test(b.button_url||''))b.button_url=campaignCtaUrl(d.subject,classicStudioSource(d));});const gap={compact:8,comfortable:16,airy:24}[adaptive.density]||16;out.blocks.forEach(b=>{if(['paragraph','greeting','heading'].includes(b.type))b.style={fontFamily:adaptive.font==='serif'?'Georgia':'Arial',padTop:gap,...b.style};});return render(out,out.design.palet,out.design.layout,out.design.accent,opts);}
 
  const source=classicStudioSource(d),plan=studioPlan(source),theme=studioThemes[plan.theme];
  const p=DESIGN.palet.navy,tk=deriveBrand(p.warna,theme.accent),warnings=[];
@@ -1338,14 +1346,16 @@ function classicStudioEmail(d,opts={}){
  if(greeting){const g=String(greeting.text||'').match(/^(Yth\.|Kepada\s+Yth\.?|Dear|Halo|Hi|Hello|Selamat (?:pagi|siang|sore|malam))\s*([\s\S]*)/i);rows.push(tag(investarFill('salutation',{greeting:g?fixedGreetingMarkup(g,text(g[2],true)):fixedGreetingMarkup(['','Yth.'],text(greeting.text,true))}),greeting));}
  const brand=d.brand||{};
  const issuer=investarDetails(source.split('\n'),d.headline);
- rows.push(investarFill('hero',{section_label:'',ticker:esc(issuer.ticker),ticker_dot:issuer.ticker?'<span style="color:#5B9BFF">.</span>':'',company:issuerInline(issuer.company||brand.name,esc(issuer.company||brand.name||'')),headline:'<div style="font-size:30px;line-height:1.2;letter-spacing:-.5px;margin-top:10px">'+esc(d.headline||d.subject||plan.headline)+'</div>'+(d.subline?'<div style="font-size:15px;letter-spacing:0;margin-top:10px">'+text(d.subline,true)+'</div>':''),metrics:'',ownership:''}));
+ const autoMetrics=d.blocks.some(b=>b.type==='stats')?[]:investarCollectMetrics(source);
+ const autoMetricRows=[];for(let i=0;i<autoMetrics.length;i+=3)autoMetricRows.push(investarMetrics(autoMetrics.slice(i,i+3).map(m=>[m.label,esc(m.value),'','#85B5FF'])));
+ rows.push(investarFill('hero',{section_label:'',ticker:esc(issuer.ticker),ticker_dot:issuer.ticker?'<span style="color:#5B9BFF">.</span>':'',company:issuerInline(issuer.company||brand.name,esc(issuer.company||brand.name||'')),headline:'<div style="font-size:30px;line-height:1.2;letter-spacing:-.5px;margin-top:10px">'+esc(d.headline||d.subject||plan.headline)+'</div>'+(d.subline?'<div style="font-size:15px;letter-spacing:0;margin-top:10px">'+text(d.subline,true)+'</div>':''),metrics:autoMetricRows.join(''),ownership:investarOwnership(source,autoMetrics,m=>esc(m.value))}));
  for(const b of d.blocks){if(b===greeting)continue;let h='';
  if(b.type==='signoff'){h=investarFill('footer',{signoff:[b.closing,b.name,b.title,b.org,...(b.contacts||[]),d.footer_note].filter(x=>x&&!/^\s*(?:salam hangat,?|investar(?: consulting)?)\s*$/i.test(x)).map(x=>text(x,true)).join('<br>')});}
  else if(b.type==='paragraph'||b.type==='heading'){const pp=b.type==='heading'?{...plan,sections:[{anchor:b.text,role:'heading'}]}:plan;h=studioParagraph({value:b.text||''},(target,label,markup)=>markup||text(b.text),pp);if(b.style)h=styleBlock(h,b,c);}
  else if(b.type==='steps'){h=investarFill('advisory',{intro:'',closing:'',steps:(b.items||[]).map((x,i)=>investarFill('step',{number:String(i+1).padStart(2,'0'),title:text(x.title),text:text(x.text)})).join(INVESTAR.spacer)});}
  else if(b.type==='stats'){const items=b.items||[];let m='';for(let i=0;i<items.length;i+=3)m+=investarMetrics(items.slice(i,i+3).map(x=>[esc(x.label||''),esc(x.value||''),esc(x.trend_text||''),'#85B5FF']));h=investarFill('paragraph',{text:m});}
  else if(b.type==='attachment'){const files=Array.isArray(b.files)?b.files:[b.files].filter(Boolean);h=investarFill('attachment',{attachment_label:'DOKUMEN',text:files.map(x=>text(x,true)).concat(b.note?text(b.note,true):[]).join('<br>'),pdf_link:''});}
- else if(b.type==='cta'){const cells=investarSchedule(b.text||'');h=investarFill('discussion',{ticker:'',text:text(b.text,true)+(b.subtext?'<br>'+text(b.subtext,true):''),date_table:cells.length?investarFill('date_table',{cells:cells.map(([part,v])=>investarFill(part,{...v,width:100/cells.length})).join('')}):'',discussion_button:safeUrl(b.button_url)&&b.button_text?investarEmailButton(b.button_url,b.button_text):''});}
+ else if(b.type==='cta'){const cells=investarSchedule(b.text||'');h=investarFill('discussion',{ticker:'',text:text(b.text,true)+(b.subtext?'<br>'+text(b.subtext,true):''),date_table:cells.length?investarFill('date_table',{cells:cells.map(([part,v])=>investarFill(part,{...v,width:100/cells.length})).join('')}):'',discussion_button:safeUrl(b.button_url)&&b.button_text?investarEmailButton(/^https:\/\/wa\.me\/6285117557681(?:[/?]|$)/i.test(b.button_url)?campaignCtaUrl(d.subject,source):b.button_url,b.button_text):''});}
  else h=styleBlock(H[b.type](b,c),b,c);
  rows.push(tag(h,b));}
  if(!d.blocks.some(b=>b.type==='signoff'))rows.push(investarFill('footer',{signoff:text(d.footer_note,true)}));
@@ -1703,16 +1713,6 @@ polishNow=async function(){const b=$('qAi');if(!hasKey()){alert('Poles dengan AI
  try{const src=strs(S.doc).join('\n'),cur=JSON.stringify(S.doc,(k,v)=>k==='id'?undefined:v),r=await gen('Dokumen saat ini:\n'+cur+'\n\nPoles agar profesional sesuai aturan.',src,SYSP2),ex=applyDoc(finish(r.o,r.g,{}));ex.how='AI (poles profesional + pemeriksaan fakta)';showReport(ex)}
  catch(e){alert('Gagal: '+(e instanceof SyntaxError?'jawaban AI bukan JSON valid, coba lagi.':e.message))}
  b.disabled=false;b.textContent='✨ Poles dengan AI'};
-})();
-</script>
-  <script>
-(function () {
-  var inField = function (t) { return t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName); };
-  document.addEventListener('contextmenu', function (e) { if (!inField(e.target)) e.preventDefault(); });
-  document.addEventListener('keydown', function (e) {
-    var k = (e.key || '').toLowerCase(), c = e.ctrlKey || e.metaKey;
-    if (e.key === 'F12' || (c && k === 'u') || (c && e.shiftKey && ['i', 'j', 'c'].indexOf(k) > -1)) e.preventDefault();
-  });
 })();
 </script>
 </body>
