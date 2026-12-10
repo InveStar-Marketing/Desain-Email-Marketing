@@ -463,7 +463,7 @@ function investarChartHtml(pv, tk) {
   CH.trend=detectTrend(($('investarText')||{}).value||'');
   CH.tk = String(tk || 'IDX').replace(/^IDX\s*[/:-]\s*/i,'').trim().toUpperCase() || 'IDX';
   if(pv){
-    const animated=chartGif(CH.tk,false);
+    const animated=chartGif(CH.tk,true);
     return `background-image:linear-gradient(rgba(10,40,86,.55),rgba(10,40,86,.55)),url('${animated}');background-size:100% 100%,100% 100%;background-position:center;background-repeat:no-repeat`;
   }
   const d=chartData(CH.tk), lo=Math.min(...d.map(a=>a.lo)), hi=Math.max(...d.map(a=>a.hi));
