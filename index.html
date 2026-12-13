@@ -55,6 +55,101 @@ header button,header select,#loadPadi,#studioConnect{border-radius:8px;font-size
 .shared-block-card{border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0}.shared-block-card .row{margin-bottom:6px}.shared-block-card .row button{flex:0 0 auto}.shared-block-mode #investarText{height:160px;min-height:120px}.shared-block-mode #investarInput{overflow:auto}.shared-block-mode #sharedBlocks{margin-top:16px}.investar-mode #sharedAI,.investar-mode #sharedConnect{display:inline-block!important}
 .manual-format{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0}.manual-format button{padding:4px 9px}.manual-format button:nth-child(1){font-weight:bold}.manual-format button:nth-child(2){font-style:italic}.manual-format button:nth-child(3){text-decoration:underline}.manual-format .manual-color{display:flex;align-items:center;gap:3px;margin:0;font-size:11px}.manual-color input{width:25px;height:25px;padding:0;border:0}.manual-format small{flex-basis:100%}.shared-block-card.active-preview-block{border:2px solid #2563eb;box-shadow:0 0 0 3px #dbeafe;background:#f8fbff}.shared-block-card{scroll-margin:12px}
 </style>
+
+<style id="studio-workspace-appearance">
+/* Workspace appearance only — never applied to the email iframe/document. */
+:root{
+  --bg:#edf2f0;--pn:#ffffff;--bd:#d4dfd9;--tx:#18322b;--mu:#54685f;
+  --ac:#1b644e;--on:#fff;--surface:#f6f9f7;--hover:#e9f2ed;
+  --preview:#dfe8e2;--shadow:0 3px 14px #183b2720;--accent-soft:#e8f3ed;
+  --warn-bg:#fff6e5;--warn-tx:#6b4500;--warn-bd:#d99a00;
+  color-scheme:light;
+}
+:root[data-studio-theme="dark"]{
+  --bg:#101a19;--pn:#182523;--bd:#354743;--tx:#e5f0eb;--mu:#a8bcb3;
+  --ac:#397c65;--on:#fff;--surface:#202f2c;--hover:#293b35;
+  --preview:#111d1c;--shadow:0 3px 16px #0005;--accent-soft:#263f36;
+  --warn-bg:#382e1c;--warn-tx:#f4d394;--warn-bd:#866331;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--tx)}
+body > header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;padding:0;background:var(--pn);border-color:var(--bd)}
+.studio-toolbar-top,.studio-toolbar-actions,.studio-toolbar-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.studio-toolbar-top{padding:12px 20px}
+.studio-toolbar-actions{padding:12px 20px 12px 0;justify-content:flex-end}
+.studio-toolbar-tools{grid-column:1/-1;padding:9px 20px;border-top:1px solid var(--bd);background:var(--surface);gap:10px}
+.studio-tool-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.studio-tool-group + .studio-tool-group{border-left:1px solid var(--bd);padding-left:10px}
+.studio-tool-group:empty,.studio-tool-group:not(:has(> :not([hidden]))){display:none}
+.investar-mode .studio-toolbar-tools > .studio-tool-group:first-child{display:none}
+.investar-mode .studio-toolbar-tools > .studio-tool-group:nth-child(2){border-left:0;padding-left:0}
+.studio-toolbar-top b{display:flex;align-items:center;white-space:nowrap;margin:0 12px 0 0;color:var(--tx)}
+.studio-toolbar-top b span{color:var(--mu);border-color:var(--bd)}
+.studio-toolbar-top #emailTemplate{max-width:100%}
+header button,header select{white-space:nowrap;background:var(--pn);border-color:var(--bd);color:var(--tx);padding:7px 10px;border-radius:7px}
+header button.p,button.p{background:var(--ac);border-color:var(--ac);color:var(--on)}
+header button.p:hover,button.p:hover{filter:brightness(1.1)}
+button:hover{background:var(--hover)}
+#studioTheme{display:inline-flex;align-items:center;gap:7px;min-width:110px;justify-content:center}
+#studioTheme svg{width:16px;height:16px;flex:none}
+#sharedStatus{color:var(--mu);max-width:240px;overflow-wrap:anywhere}
+#cmd{background:var(--surface)!important;padding:9px 20px!important}
+body > main{grid-template-columns:minmax(238px,285px) minmax(0,1fr) minmax(285px,340px);gap:10px;padding:10px;background:var(--bg)}
+body > main > aside,body > main > section{border:1px solid var(--bd);border-radius:12px;min-width:0;background:var(--pn);padding:14px}
+body > main > section,.investar-mode main section{background:var(--preview)}
+.investar-mode main{grid-template-columns:minmax(310px, .85fr) minmax(0,1.65fr);padding:12px;gap:12px}
+.investar-mode #investarInput{background:var(--pn);border-color:var(--bd)}
+.investar-mode #investarText{background:var(--surface)}
+.investar-mode #investarInput summary{color:var(--tx)}
+.investar-mode .studio-title{background:var(--pn);padding:12px 20px}
+.studio-title h1,.ai-status small,.studio-form p{color:var(--tx)}
+#studioConnect{background:var(--accent-soft);color:var(--tx);border-color:var(--bd)}
+iframe#pv{background:#fff;box-shadow:var(--shadow);color-scheme:light}
+li.blk{background:var(--pn);padding:7px 6px;border-radius:8px}
+li.blk em{background:var(--surface)!important}
+input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea{background:var(--surface);color:var(--tx);border-color:var(--bd);accent-color:var(--ac)}
+input[type=radio],input[type=checkbox]{accent-color:var(--ac)}
+input::placeholder,textarea::placeholder{color:var(--mu)}
+a{color:var(--ac)}
+:root[data-studio-theme="dark"] a{color:#9ad8bd}
+dialog{background:var(--pn);color:var(--tx);border-color:var(--bd);border-radius:14px;padding:22px;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
+dialog::backdrop{background:#07141199}
+dialog h3{margin:0 0 12px;font-size:19px}
+#dSet{max-width:780px}
+#setBody{display:grid;grid-template-columns:minmax(130px,.65fr) minmax(0,1fr);align-items:center;gap:8px 16px;margin-top:16px}
+#setBody > label{margin:0;min-width:0}
+#setBody > .row{min-width:0}
+#setBody > .row > input{min-width:0;flex:1}
+#setBody > .row > button{flex:0 0 auto}
+#setBody > h4,#setBody > p{grid-column:1/-1}
+#setBody > h4{border-top:1px solid var(--bd);padding-top:14px;margin:12px 0 2px}
+.warn{background:var(--warn-bg);color:var(--warn-tx);border-color:var(--warn-bd)}
+.shared-block-card.active-preview-block{background:var(--accent-soft)}
+:root[data-studio-theme="dark"] #visualEditor{background:var(--surface)}
+:root[data-studio-theme="dark"] .brand-logo{filter:brightness(0) invert(1)}
+:root[data-studio-theme="dark"] .note{color:var(--mu)}
+@media(max-width:1150px){
+  body > header{grid-template-columns:1fr}
+  .studio-toolbar-top,.studio-toolbar-actions,.studio-toolbar-tools{padding:9px 12px}
+  .studio-toolbar-actions{justify-content:flex-start;border-top:1px solid var(--bd)}
+  body > main{grid-template-columns:minmax(200px,240px) minmax(0,1fr) minmax(230px,290px)}
+}
+@media(max-width:900px){
+  body{height:auto;min-height:100%}
+  body > main{display:flex;flex-direction:column;overflow:visible}
+  body > main > aside{max-height:none}
+  body > main > section{min-height:65vh}
+  body > main > section iframe{height:70vh;flex:none}
+  .studio-tool-group + .studio-tool-group{border-left:0;padding-left:0}
+}
+@media(max-width:540px){
+  .studio-toolbar-top b{width:100%}
+  .studio-toolbar-top,.studio-toolbar-actions,.studio-toolbar-tools{gap:5px}
+  header button,header select{padding:6px 8px;font-size:12px}
+  #setBody{grid-template-columns:1fr}
+  dialog{padding:14px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -73,7 +168,7 @@ header button,header select,#loadPadi,#studioConnect{border-radius:8px;font-size
 <section><div class="preview-head"><span>Pratinjau kampanye</span><button id="studioDevice" type="button">Lihat versi HP</button></div><iframe id="pv" title="Pratinjau email" sandbox="allow-same-origin"></iframe><p class="note" id="investarNote" hidden>Klik teks di pratinjau untuk mengedit. Tekan Enter untuk menyimpan atau Esc untuk membatalkan.</p><p class="note" id="editorNote">Klik bagian email di pratinjau untuk menyuntingnya. Uji kirim ke diri sendiri sebelum mengirim ke penerima.</p></section>
 <aside class="r" id="panel"></aside>
 <aside id="investarInput" hidden>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><label for="investarText">Naskah email</label><button id="loadPadi" type="button">Contoh MKNT</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><label for="investarText">Naskah email</label><button id="loadPadi" type="button">Contoh ERTX</button></div>
   <textarea id="investarText" placeholder="Tempel naskah email di sini" spellcheck="false"></textarea>
   <details>
     <summary>Detail email (opsional)</summary>
@@ -91,6 +186,24 @@ header button,header select,#loadPadi,#studioConnect{border-radius:8px;font-size
 </main>
 
 <dialog id="studioDialog"><div class="studio-form"><h2>AI Design Engine</h2><p>AI menyusun desain adaptif dan melakukan review kedua. Naskah dikirim ke OpenAI; biaya API berlaku. Untuk penggunaan pribadi, kunci hanya di memori tab. Untuk tim, gunakan proxy server.</p><label for="astraEffort">Reasoning</label><select id="astraEffort"><option value="xhigh">Extra high</option><option value="high" selected>High</option></select><label for="sharedModel">Model API (sesuai akses akun)</label><input id="sharedModel" value="gpt-5.2" type="text"><label for="studioKey">OpenAI API key</label><input id="studioKey" type="password" autocomplete="off" required><div class="actions"><button class="p" type="button" id="studioEnable">Aktifkan desain AI</button><button type="button" id="studioOff">Gunakan desain lokal</button><form method="dialog"><button>Tutup</button></form></div></div></dialog>
+<dialog id="dRecipients" aria-labelledby="recipientTitle">
+  <form id="recipientForm" method="dialog" novalidate>
+    <h3 id="recipientTitle">Kirim email</h3>
+    <p class="note">Masukkan alamat penerima. Pisahkan beberapa alamat dengan koma atau titik koma.</p>
+    <label for="mailTo">To / Kepada <span aria-hidden="true">*</span></label>
+    <input id="mailTo" type="text" inputmode="email" autocomplete="off" placeholder="nama@perusahaan.com" required autofocus>
+    <label for="mailCc">Cc</label>
+    <input id="mailCc" type="text" inputmode="email" autocomplete="off" placeholder="Opsional">
+    <label for="mailBcc">Bcc</label>
+    <input id="mailBcc" type="text" inputmode="email" autocomplete="off" placeholder="Opsional">
+    <p class="note">Alamat Bcc tidak terlihat oleh penerima lain. Untuk EmailJS, pastikan kolom Cc dan Bcc pada template pengiriman terhubung ke variabel cc_email dan bcc_email.</p>
+    <p id="recipientError" role="alert" class="warn" hidden></p>
+    <div class="row" style="margin-top:16px">
+      <button id="recipientCancel" type="button">Batal</button>
+      <button class="p" type="submit">Kirim email</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="dSet"><form method="dialog">
 <h3>Pengaturan</h3>
 <p class="warn">Kunci disimpan hanya di <code>localStorage</code> browser ini dan tidak pernah ada di berkas. Jangan dipakai di komputer bersama. Kunci AI memberi akses ke kuota/tagihan Anda: buat kunci khusus, beri batas pengeluaran, cabut bila bocor. Situs statis tidak bisa menyembunyikan rahasia; untuk dipakai tim, pakai server perantara. Di dashboard EmailJS, batasi domain ke situs GitHub Pages Anda dan aktifkan pembatasan laju.</p>
@@ -424,7 +537,7 @@ function drawPanel(){const p=$('panel');p.replaceChildren();const b=cur();
  if(STY_BASE[b.type])p.append(styleUi(b));
  p.append(el('p',{class:'note',text:'Markup: **tebal**, ^^miring^^, __garis bawah__, ==sorot==, {c:#FF0000|warna}, {s:20|ukuran}, {f:Georgia|font}, [label](https://…).'}),el('button',{text:'Lihat pengaturan dokumen',onclick:()=>{S.sel=null;draw()}}))}
 const INVESTAR = {"shell": "<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>[[subject]]</title><style>.g{border-right:1px solid #123566;border-bottom:1px solid #123566;font-size:1px;line-height:1px}@media only screen and (max-width:480px){.header-company,.header-tagline{display:block!important;text-align:left!important}.header-separator{display:none!important}.header-tagline{margin-top:2px!important}.brand-logo{width:105px!important;height:auto!important}.pad{padding:22px 18px!important}.pad.compact-footer{padding:10px 18px 8px!important}.metric{display:block!important;width:100%!important;box-sizing:border-box}.hero-title{font-size:34px!important}.pad.mobile-salutation{padding-bottom:4px!important}.pad.mobile-hero{padding-top:6px!important}.mobile-hero .hero-title{margin-top:2px!important}.outer{padding:0!important}.metric{padding:8px!important}.hero-title{overflow-wrap:anywhere}table{max-width:100%!important}.footer-service,.footer-site{font-size:9px!important;line-height:1.4!important;vertical-align:top!important;padding-top:6px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}.footer-service{padding-right:6px!important}.footer-site-link{font-size:9px!important;white-space:nowrap!important;overflow-wrap:normal!important}.footer-site-arrow{display:none!important}}@media only screen and (max-width:480px){html,body{margin:0!important;padding:0!important;width:100%!important;max-width:100%!important}.email-frame{width:100%!important;max-width:100%!important;table-layout:fixed!important}.email-frame>tbody>tr>td{box-sizing:border-box!important;max-width:100%!important;min-width:0!important}.email-frame td,.email-frame div,.email-frame p,.email-frame a{overflow-wrap:anywhere!important;word-wrap:break-word!important}.footer-service,.footer-site,.footer-site-link{white-space:nowrap!important;overflow-wrap:normal!important;word-wrap:normal!important;word-break:normal!important;font-size:8px!important}.footer-service{width:auto!important;padding-right:4px!important}.footer-site{width:auto!important}.social-label{font-size:9px!important;white-space:normal!important}.social-table{border-spacing:2px!important}.brand-logo{max-width:100%!important}.hero-title{word-break:break-word!important}.date-grid{table-layout:fixed!important}.date-grid td{min-width:0!important;overflow-wrap:anywhere!important}.pad{padding-left:14px!important;padding-right:14px!important}}@media only screen and (max-width:620px){.email-frame .pad{padding-top:10px!important;padding-bottom:10px!important}.email-frame .mobile-banner{padding-top:12px!important;padding-bottom:12px!important}.email-frame .mobile-salutation{padding-bottom:4px!important}.email-frame .mobile-hero{padding-top:5px!important;padding-bottom:12px!important}.email-frame .mobile-outreach{padding-top:4px!important;padding-bottom:4px!important}.mobile-outreach>table>tbody>tr:first-child>td{padding-top:3px!important;padding-bottom:6px!important}.mobile-outreach>table>tbody>tr:last-child>td{padding-bottom:7px!important}.email-frame .mobile-advisory,.email-frame .mobile-discussion{padding-top:12px!important;padding-bottom:10px!important}.mobile-advisory>p,.mobile-discussion>p{margin-top:8px!important;margin-bottom:10px!important}.email-frame .mobile-cta{padding-top:6px!important;padding-bottom:2px!important}.email-frame .mobile-attachment{padding-top:8px!important;padding-bottom:8px!important}.mobile-attachment>table>tbody>tr>td{padding-top:9px!important;padding-bottom:9px!important}.email-frame .compact-footer{padding-top:9px!important;padding-bottom:8px!important}.mobile-attachment .pdf-mobile-label{font-size:9px!important;line-height:1.35!important;letter-spacing:1px!important;margin-bottom:3px!important}.mobile-attachment .pdf-mobile-copy,.mobile-attachment .pdf-mobile-copy span,.mobile-attachment .pdf-mobile-copy strong{font-size:12px!important;line-height:1.4!important}}@media only screen and (max-width:620px){body,table,td{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}.email-frame,.email-frame .pad,.px{font-size:13px!important;line-height:1.5!important}.hero-title{font-size:28px!important;line-height:1.2!important;letter-spacing:-.5px!important}.h1{font-size:23px!important;line-height:1.25!important}[style*=\"font-size:14px\"],[style*=\"font-size: 14px\"]{font-size:13px!important;line-height:1.45!important}[style*=\"font-size:15px\"],[style*=\"font-size: 15px\"]{font-size:13px!important;line-height:1.45!important}[style*=\"font-size:16px\"],[style*=\"font-size: 16px\"]{font-size:13px!important;line-height:1.45!important}[style*=\"font-size:17px\"],[style*=\"font-size: 17px\"]{font-size:14px!important;line-height:1.45!important}[style*=\"font-size:18px\"],[style*=\"font-size: 18px\"]{font-size:14px!important;line-height:1.45!important}[style*=\"font-size:19px\"],[style*=\"font-size: 19px\"]{font-size:14px!important;line-height:1.45!important}[style*=\"font-size:20px\"],[style*=\"font-size: 20px\"]{font-size:16px!important;line-height:1.45!important}[style*=\"font-size:21px\"],[style*=\"font-size: 21px\"]{font-size:16px!important;line-height:1.45!important}[style*=\"font-size:22px\"],[style*=\"font-size: 22px\"]{font-size:16px!important;line-height:1.45!important}[style*=\"font-size:23px\"],[style*=\"font-size: 23px\"]{font-size:16px!important;line-height:1.45!important}[style*=\"font-size:24px\"],[style*=\"font-size: 24px\"]{font-size:20px!important;line-height:1.45!important}[style*=\"font-size:25px\"],[style*=\"font-size: 25px\"]{font-size:20px!important;line-height:1.45!important}[style*=\"font-size:26px\"],[style*=\"font-size: 26px\"]{font-size:20px!important;line-height:1.45!important}[style*=\"font-size:27px\"],[style*=\"font-size: 27px\"]{font-size:20px!important;line-height:1.45!important}[style*=\"font-size:28px\"],[style*=\"font-size: 28px\"]{font-size:23px!important;line-height:1.45!important}[style*=\"font-size:29px\"],[style*=\"font-size: 29px\"]{font-size:23px!important;line-height:1.45!important}[style*=\"font-size:30px\"],[style*=\"font-size: 30px\"]{font-size:23px!important;line-height:1.45!important}[style*=\"font-size:31px\"],[style*=\"font-size: 31px\"]{font-size:23px!important;line-height:1.45!important}[style*=\"font-size:32px\"],[style*=\"font-size: 32px\"]{font-size:23px!important;line-height:1.45!important}[style*=\"font-size:33px\"],[style*=\"font-size: 33px\"]{font-size:23px!important;line-height:1.45!important}[style*=\"font-size:34px\"],[style*=\"font-size: 34px\"]{font-size:23px!important;line-height:1.45!important}[style*=\"font-size:35px\"],[style*=\"font-size: 35px\"]{font-size:28px!important;line-height:1.45!important}[style*=\"font-size:36px\"],[style*=\"font-size: 36px\"]{font-size:28px!important;line-height:1.45!important}[style*=\"font-size:37px\"],[style*=\"font-size: 37px\"]{font-size:28px!important;line-height:1.45!important}[style*=\"font-size:38px\"],[style*=\"font-size: 38px\"]{font-size:28px!important;line-height:1.45!important}[style*=\"font-size:39px\"],[style*=\"font-size: 39px\"]{font-size:28px!important;line-height:1.45!important}[style*=\"font-size:40px\"],[style*=\"font-size: 40px\"]{font-size:28px!important;line-height:1.45!important} .hero-title[style]{font-size:28px!important;line-height:1.2!important}.h1[style]{font-size:23px!important;line-height:1.25!important}}</style></head><body style=\"margin:0;background:#E5EAE6;font-family:Arial,Helvetica,sans-serif;color:#FFFFFF;-webkit-text-size-adjust:100%;\"><table bgcolor=\"#E5EAE6\" role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#E5EAE6\"><tr><td class=\"outer\" align=\"center\" style=\"padding:24px 8px\"><!--[if mso]><table role=\"presentation\" width=\"640\"><tr><td><![endif]--><table class=\"email-frame\" bgcolor=\"#0A2856\" role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"font-family:Arial,Helvetica,sans-serif;overflow-wrap:anywhere;max-width:640px;background:#0A2856;color:#FFFFFF;font-size:15px;line-height:1.65\">[[rows]]</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>", "header": "<tr><td bgcolor=\"#0A2856\" style=\"background-color:#0A2856;background-image:linear-gradient(90deg,rgba(130,177,232,.18) 1px,transparent 1px),linear-gradient(0deg,rgba(130,177,232,.16) 1px,transparent 1px),linear-gradient(135deg,transparent 49%,rgba(95,150,213,.10) 50%,transparent 51%),linear-gradient(115deg,#0A2856,#103665,#0A2856);background-size:36px 24px,36px 24px,90px 90px,100% 100%;background-position:0 0;background-repeat:repeat,repeat,repeat,no-repeat;padding:0;border-bottom:1px solid #345783\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"border-collapse:collapse;table-layout:fixed;width:100%\"><tr height=\"20\"><td colspan=\"18\" height=\"20\" style=\"font-size:0;line-height:0\">&nbsp;</td></tr><tr height=\"48\"><td colspan=\"6\" valign=\"middle\" style=\"padding:0 0 0 14px\"><img src=\"data:image/png;base64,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\" class=\"brand-logo\" width=\"105\" alt=\"InveStar\" style=\"display:block;border:0;width:105px;max-width:100%;height:auto;color:#FFFFFF;font-size:24px;font-weight:bold\"></td><td colspan=\"4\" >&nbsp;</td><td colspan=\"8\" align=\"right\" valign=\"middle\" style=\"font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#FFFFFF;font-weight:bold;letter-spacing:0;padding:0 30px 0 0\">[[ticker_badge]]</td></tr><tr height=\"24\"><td colspan=\"18\" style=\"font-size:10px;letter-spacing:1.2px;color:#C9D6EA;padding:0 30px 0 14px\"><span class=\"header-company\">InveStar Consulting</span><span class=\"header-separator\"> | </span><span class=\"header-tagline\">Your-End-To End Capital Market Advisory</span></td></tr><tr height=\"18\"><td colspan=\"18\" height=\"18\" style=\"font-size:0;line-height:0\">&nbsp;</td></tr></table></td></tr>", "salutation": "<tr><td class=\"pad mobile-salutation\" style=\"padding:18px 30px 8px 18px\"><table data-fixed-salutation=\"true\" bgcolor=\"#15335C\" role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#15335C;background-color:#15335C;color:#FFFFFF;border:1px solid #3C5575;border-radius:6px\"><tr><td align=\"left\" style=\"padding:10px 14px 11px 14px;font-size:15px;line-height:1.65;color:#C9D6EA;text-align:left\">[[greeting]]</td></tr></table><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin-top:12px\"><tr><td height=\"1\" bgcolor=\"#3C5575\" style=\"height:1px;background-color:#3C5575;font-size:0;line-height:1px\">&nbsp;</td></tr></table></td></tr>", "hero": "<tr><td bgcolor=\"#0A2856\" class=\"pad mobile-hero\" style=\"background:#0A2856;color:#FFFFFF;padding:8px 30px 28px;border-bottom:2px solid #5B9BFF\"><div style=\"font-size:10px;letter-spacing:2px;color:#5B9BFF;font-weight:bold\">[[section_label]][[evaluation]]</div><div class=\"hero-title\" style=\"font-family:Georgia,serif;font-size:40px;font-weight:normal;line-height:1.15;letter-spacing:-1.4px;margin:4px 0 20px\">[[ticker]][[ticker_dot]][[company]][[headline]]</div>[[metrics]][[ownership]]</td></tr>", "metrics": "<table role=\"presentation\" width=\"100%\" cellspacing=\"3\" cellpadding=\"0\"><tr>[[cells]]</tr></table>", "cell": "<td class=\"metric\" bgcolor=\"#123462\" width=\"[[width]]%\" valign=\"top\" style=\"padding:10px 8px 12px;background-color:#123462;border-top:1px solid #5B9BFF\"><div style=\"font-size:12px;color:#C9D6EA\">[[label]]</div><div style=\"font-size:27px;font-weight:bold;line-height:1.4;[[accent]]\">[[value]]</div><div style=\"font-size:10px;color:#C9D6EA\">[[period]]</div></td>", "ownership": "<div style=\"font-size:12px;color:#C9D6EA;margin:14px 0 5px\">[[chart_title]]</div>[[bar]]<div style=\"font-size:11px;color:#C9D6EA;margin:4px 0 10px\">[[caption]]</div>", "paragraph": "<tr><td class=\"pad\" style=\"padding:24px 30px\"><p style=\"margin:0\">[[text]]</p></td></tr>", "financial": "<tr><td bgcolor=\"#0D2D5B\" class=\"pad mobile-financial\" style=\"padding:22px 30px;background:#0D2D5B;border-top:1px solid #345783;border-bottom:1px solid #345783\"><div style=\"font-size:11px;letter-spacing:1.5px;font-weight:bold;color:#5B9BFF;margin-bottom:12px\">FINANCIAL PERFORMANCE[[period]]</div>[[metrics]]<p style=\"margin:[[margin]]\">[[text]]</p></td></tr>", "advisory": "<tr><td class=\"pad mobile-advisory\" style=\"padding:30px 30px 16px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td style=\"font-size:11px;letter-spacing:1.5px;color:#5B9BFF;font-weight:bold\">STRATEGIC ADVISORY</td><td width=\"32\" valign=\"middle\"><div style=\"height:2px;background:#5B9BFF;font-size:1px\">&nbsp;</div></td></tr></table><p style=\"font-size:21px;line-height:1.4;color:#FFFFFF;margin:10px 0 18px\"><strong>[[intro]]</strong></p><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\">[[steps]]</table>[[closing]]</td></tr>", "step": "<tr><td bgcolor=\"#F2F6F4\" style=\"background:#F2F6F4;border:1px solid #CDDCD5;border-radius:10px;padding:17px 16px\"><div style=\"font-size:18px;line-height:1.35;font-weight:bold;color:#1C4032;margin:0 0 8px;text-align:left\">[[number]] &nbsp;|&nbsp; [[title]]</div><div style=\"font-size:14px;line-height:1.65;color:#253C32;text-align:left\">[[text]]</div></td></tr>", "spacer": "<tr><td height=\"10\" style=\"font-size:1px;line-height:10px\">&nbsp;</td></tr>", "discussion": "<tr><td bgcolor=\"#0A2856\" class=\"pad mobile-discussion\" style=\"padding:26px 30px;background:#0A2856;color:#FFFFFF;border-top:3px solid #5B9BFF\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td style=\"font-size:11px;letter-spacing:1.5px;color:#5B9BFF;font-weight:bold\">STRATEGIC DISCUSSION</td><td align=\"right\" style=\"font-family:Consolas,monospace;font-size:11px;color:#C9D6EA\">[[ticker]]</td></tr></table><p style=\"margin:14px 0 20px;font-size:17px;line-height:1.6\">[[text]]</p>[[date_table]][[discussion_button]]</td></tr>", "date_table": "<table class=\"date-grid\" role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"border:1px solid #345783\"><tr>[[cells]]</tr></table>", "date_cell": "<td bgcolor=\"#123462\" width=\"[[width]]%\" align=\"center\" style=\"padding:12px 4px;background:#123462;border-right:1px solid #345783\"><div style=\"font-size:10px;letter-spacing:1px;color:#C9D6EA\">[[period]]</div><div style=\"font-size:29px;line-height:1.2;font-weight:bold;color:#ffffff\">[[day]]</div><div style=\"font-size:11px;color:#C9D6EA\">[[weekday]]</div></td>", "duration_cell": "<td bgcolor=\"#123462\" width=\"[[width]]%\" align=\"center\" style=\"padding:12px 4px;background:#123462\"><div style=\"font-size:10px;letter-spacing:1px;color:#C9D6EA\">DURASI</div><div style=\"font-size:25px;line-height:1.4;font-weight:bold;color:#5B9BFF\">[[duration]]</div><div style=\"font-size:11px;color:#C9D6EA\">menit</div></td>", "attachment": "<tr><td class=\"pad mobile-attachment\" style=\"padding:28px 30px 32px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"border-top:1px solid #345783;border-bottom:1px solid #345783\"><tr><td width=\"42\" valign=\"middle\" style=\"padding:16px 12px 16px 0\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\"><tr><td bgcolor=\"#123462\" align=\"center\" style=\"width:36px;height:46px;background:#123462;border:1px solid #5B9BFF;border-radius:6px;color:#FFFFFF;font-size:10px;font-weight:bold;letter-spacing:0.5px;line-height:1.2\"><a href=\"https://investarconsulting.com/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Buka website InveStar Consulting\" style=\"display:block;color:#FFFFFF;text-decoration:none;padding:15px 0;font-size:10px;font-weight:bold;line-height:16px\">PDF</a></td></tr></table></td><td valign=\"middle\" style=\"padding:16px 0\"><div class=\"pdf-mobile-label\" style=\"font-size:10px;letter-spacing:1.5px;font-weight:bold;color:#C9D6EA;margin-bottom:5px\">[[attachment_label]]</div><div class=\"pdf-mobile-copy\" style=\"font-size:14px;line-height:1.65;color:#C9D6EA\">[[text]]</div>[[pdf_link]]</td></tr></table></td></tr>", "footer": "<tr><td class=\"pad compact-footer\" bgcolor=\"#061B3D\" style=\"padding:12px 30px 10px;background:#061B3D;color:#ffffff;border-top:3px solid #5B9BFF\">[[signoff]]<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td valign=\"middle\" style=\"padding-right:8px\"><table cellspacing='0' cellpadding='0' border='0'><tr><td valign='bottom' style='padding:0'><img class=\"brand-logo\" src=\"data:image/png;base64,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\" width=\"105\" alt=\"InveStar\" style=\"display:block;border:0;width:105px;max-width:100%;height:auto;color:#FFFFFF;font-size:24px;font-weight:bold\"></td></tr></table></td><td align=\"right\" valign=\"middle\" ><table class=\"social-table\" role=\"presentation\" align=\"right\" cellspacing=\"3\" cellpadding=\"0\"><tr><td align=\"center\" valign=\"middle\"><table role=\"presentation\" align=\"center\" width=\"28\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:28px;border-collapse:collapse;table-layout:fixed\" aria-hidden=\"true\"><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"16\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"12\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"14\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"8\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"8\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"8\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"8\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"16\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"12\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"16\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr></table><div class=\"social-label\" style=\"font-size:10px;line-height:1.4;color:#C9D6EA\">Instagram</div></td><td align=\"center\" valign=\"middle\"><table role=\"presentation\" align=\"center\" width=\"28\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:28px;border-collapse:collapse;table-layout:fixed\" aria-hidden=\"true\"><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"20\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr></table><div class=\"social-label\" style=\"font-size:10px;line-height:1.4;color:#C9D6EA\">LinkedIn</div></td><td align=\"center\" valign=\"middle\"><table role=\"presentation\" align=\"center\" width=\"28\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:28px;border-collapse:collapse;table-layout:fixed\" aria-hidden=\"true\"><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"8\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"12\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"8\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"8\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"10\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"10\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"10\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"10\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"10\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"12\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"4\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"6\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"18\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"8\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"2\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td><td width=\"2\" height=\"2\" bgcolor=\"#85B5FF\" style=\"font-size:1px;line-height:2px;background-color:#85B5FF\">&nbsp;</td><td width=\"24\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr><tr><td width=\"28\" height=\"2\" bgcolor=\"#061B3D\" style=\"font-size:1px;line-height:2px;background-color:#061B3D\">&nbsp;</td></tr></table><div class=\"social-label\" style=\"font-size:10px;line-height:1.4;color:#C9D6EA\">WhatsApp</div></td></tr></table></td></tr><tr><td colspan=\"2\" style=\"padding-top:4px;font-size:12px;line-height:1.5;color:#C9D6EA\">Your End-to-End Capital Market Advisory</td></tr><tr><td colspan=\"2\" style=\"padding-top:8px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"border-top:1px solid #5B9BFF\"><tr><td class=\"footer-service\" valign=\"top\" style=\"padding-top:6px;font-size:12px;color:#C9D6EA;white-space:nowrap;word-break:normal;overflow-wrap:normal\">Capital Market &amp; Investor Relations</td><td class=\"footer-site\" align=\"right\" valign=\"top\" style=\"padding-top:6px;font-size:12px\"><a class=\"footer-site-link\" href=\"https://investarconsulting.com/\" style=\"color:#5B9BFF;text-decoration:none;font-weight:bold\">investarconsulting.com <span class=\"footer-site-arrow\">&#8599;</span></a></td></tr></table></td></tr></table></td></tr>", "chart": "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"table-layout:fixed\"><tr>[[bars]]</tr></table>", "bar": "<td valign=\"bottom\" style=\"padding:0 1px\"><table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\"><tr><td height=\"[[h]]\" bgcolor=\"[[c]]\" style=\"height:[[h]]px;font-size:0;line-height:0;background:[[c]]\">&nbsp;</td></tr></table></td>"};
-const INVESTAR_MKNT = "Yth. Bapak Santoso Widjojo dan Ibu Shella Octavia,\n\nSetelah pelaksanaan *private placement* pada Oktober 2026, *free float* MKNT tercatat **19,95%** per akhir bulan. Namun, dalam evaluasi November 2026, BEI dan KSEI masih mencatat konsentrasi kepemilikan MKNT sebesar **99,647%**. Dengan *free float* yang sudah melampaui 15%, fokus berikutnya adalah memperluas sebaran kepemilikan di luar kelompok pemegang saham terbesar.\n\nPada 9M26, **laba bersih naik menjadi Rp15,2 miliar dari Rp2,7 miliar** pada periode yang sama tahun lalu. Perbaikan ini memberi MKNT bahan untuk berdialog dengan investor tentang pendorong kenaikan laba, dampak penambahan modal terhadap posisi keuangan, dan arah bisnis Perseroan setelah berganti nama menjadi Remitra Global International.\n\n**Why wait? InveStar dapat membantu MKNT melalui tiga langkah:**\n\n1.     **Exit HSC** – Memetakan struktur kepemilikan pasca-*placement* dan menyimulasikan sebaran saham yang diperlukan untuk turun ke bawah ambang **92,5%**.\n\n2.     **Unlock Free Float** – Mengkaji penempatan saham pemegang saham utama kepada beberapa investor independen dengan mempertimbangkan struktur modal pasca-*placement*.\n\n3.     **Boost Liquidity** – Menyiapkan komunikasi investor tentang kinerja dan arah bisnis MKNT, serta memetakan calon investor untuk dijangkau saat perdagangan di pasar reguler kembali dibuka.\n\nDengan memulai pemetaan sekarang, MKNT dapat menyiapkan strategi kepemilikan dan komunikasi investor sambil menunggu keputusan BEI mengenai pembukaan kembali perdagangan.\n\nApakah Bapak dan Ibu berkenan berdiskusi selama **20–30 menit pada 10 atau 11 Desember 2026**?\n\nTerlampir Company Profile InveStar sebagai bahan pengenalan.";
+const INVESTAR_MKNT = "Yth. Bapak/Ibu,\n\nTahukah Bapak/Ibu bahwa haircut KPEI atas saham ERTX kini berpotensi mencapai 100% sejak masuknya ERTX dalam daftar HSC? Konsentrasi kepemilikan saham ERTX mencapai 94,73% per Oktober 2026, sementara free float perseroan masih sebesar 7,50%.\n\nKondisi ini berisiko membatasi daya beli investor ritel melalui fasilitas pembiayaan transaksi, menekan likuiditas, dan mengurangi daya tarik saham ERTX. Terlebih, jumlah pemegang saham ERTX telah menurun 11,01% sepanjang Juli–November 2026.\n\nWhy wait? InveStar dapat membantu ERTX melalui tiga langkah:\n\n1. Exit HSC – Merancang strategi diversifikasi kepemilikan saham.\n2. Unlock Free Float – Menyiapkan share placement atau rights issue yang tepat sasaran.\n3. Boost Liquidity – Menjangkau investor baru dan memperkuat partisipasi pasar.\n\nSemakin cepat langkah strategis diambil, semakin besar peluang ERTX meningkatkan daya tarik saham dan memperkuat akses pendanaan untuk mendukung pertumbuhan bisnis perseroan.\n\nApakah Bapak/Ibu berkenan berdiskusi selama 20–30 menit pada 15 atau 16 Desember 2026?\n\nTerlampir Company Profile InveStar sebagai bahan pengenalan.\n\nSalam hangat,\n\nInveStar.";
 const INVESTAR_EXAMPLE = "Yth. Bapak Santoso Widjojo dan Ibu Shella Octavia,\n\nSetelah pelaksanaan private placement pada Oktober 2026, free float MKNT tercatat 19,95% per akhir bulan. Namun, dalam evaluasi November 2026, BEI dan KSEI masih mencatat konsentrasi kepemilikan MKNT sebesar 99,647%. Dengan free float yang sudah melampaui 15%, fokus berikutnya adalah memperluas sebaran kepemilikan di luar kelompok pemegang saham terbesar.\n\nPada 9M26, laba bersih naik menjadi Rp15,2 miliar dari Rp2,7 miliar pada periode yang sama tahun lalu. Perbaikan ini memberi MKNT bahan untuk berdialog dengan investor tentang pendorong kenaikan laba, dampak penambahan modal terhadap posisi keuangan, dan arah bisnis Perseroan setelah berganti nama menjadi Remitra Global International.\n\nWhy wait? InveStar dapat membantu MKNT melalui tiga langkah:\n1. Exit HSC – Memetakan struktur kepemilikan pasca-placement dan menyimulasikan sebaran saham yang diperlukan untuk turun ke bawah ambang 92,5%.\n2. Unlock Free Float – Mengkaji penempatan saham pemegang saham utama kepada beberapa investor independen dengan mempertimbangkan struktur modal pasca-placement.\n3. Boost Liquidity – Menyiapkan komunikasi investor tentang kinerja dan arah bisnis MKNT, serta memetakan calon investor untuk dijangkau saat perdagangan di pasar reguler kembali dibuka.\n\nDengan memulai pemetaan sekarang, MKNT dapat menyiapkan strategi kepemilikan dan komunikasi investor sambil menunggu keputusan BEI mengenai pembukaan kembali perdagangan.\n\nApakah Bapak dan Ibu berkenan berdiskusi selama 20–30 menit pada 10 atau 11 Desember 2026?\nTerlampir Company Profile InveStar sebagai bahan pengenalan.\n\nSalam hangat,\nInveStar.";
 const investarFields = ['investarText', 'investarTicker', 'investarCompany', 'investarSubject', 'investarReply', 'investarPdf', 'investarCtaMode', 'investarCtaLabel', 'investarCtaUrl', 'investarInstagram', 'investarLinkedin', 'investarWhatsapp'];
 const investarMode = () => $('emailTemplate').value === 'investar';
@@ -584,6 +697,12 @@ function bannerTicker(ticker, source) {
  const explicit=raw.match(/\bIDX\s*[:/\-]\s*([A-Z]{4})\b/i);
  const tk=explicit?.[1]?.toUpperCase()||raw.match(/\b(?:saham|emiten)\s+([A-Z]{4})\b/)?.[1]||String(ticker||'').toUpperCase().match(/\b(?!IDX\b)[A-Z]{4}\b/)?.[0]||'';
  const label=tk?'IDX: '+esc(tk):'IDX';
+ if(hscCampaign(raw)){
+  const metrics=hscCampaignMetrics(raw);
+  const metric=metrics.find(m=>m.label==='Konsentrasi kepemilikan')||metrics.find(m=>m.label==='Haircut KPEI')||metrics.find(m=>m.label==='Free Float');
+  const issuer=hscCampaignTicker(raw)||tk;
+  return '<span style="display:inline-block;text-align:right;white-space:nowrap;font-family:Arial,Helvetica,sans-serif;line-height:16px"><span style="color:#FFFFFF;font-weight:bold;font-size:13px">'+(issuer?'IDX: '+esc(issuer):'IDX')+'</span>'+(metric?'&nbsp;&nbsp;<span style="color:#93C5FD;font-weight:bold;font-size:12px">'+esc(metric.value)+'</span><span style="display:block;text-align:right;color:#93C5FD;font-size:10px;line-height:13px;font-weight:normal">'+esc(metric.label.toLowerCase())+'</span>':'')+'</span>';
+ }
  const direction='naik|menguat|meningkat|melonjak|melesat|terapresiasi|turun|melemah|terkoreksi|menurun|merosot|anjlok|rose|gained|increased|fell|declined|dropped|up|down';
  const down=/^(turun|melemah|terkoreksi|menurun|merosot|anjlok|fell|declined|dropped|down)$/i;
  const pct='([+−-]?\\s*\\d+(?:[.,]\\d+)?)\\s*%';
@@ -624,6 +743,31 @@ function issuerName(ticker,source='') {
  return names[ticker] || (explicit ? explicit[0] : '');
 }
 function issuerInline(name,markup){return name?'<span style="display:inline-block;vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:17px;letter-spacing:0;font-weight:normal;color:#C9D6EA;margin-left:10px;max-width:100%">'+markup+'</span>':'';}
+// Approved ADMG outreach profile: one layout, issuer and metrics derived from source.
+function hscCampaign(source){
+ const t=String(source||'');return /\bHSC\b/i.test(t)&&/haircut\s+KPEI/i.test(t)&&/free\s+float/i.test(t);
+}
+function hscCampaignTicker(source){
+ const t=String(source||'').replace(/[*_]/g,'');
+ return t.match(/haircut\s+KPEI\s+atas\s+saham\s+([A-Z]{4})\b/i)?.[1]?.toUpperCase()||
+   t.match(/\bIDX\s*[:/\-]\s*([A-Z]{4})\b/i)?.[1]?.toUpperCase()||
+   t.match(/\b(?:saham|emiten)\s+([A-Z]{4})\b/)?.[1]||'';
+}
+function hscCampaignMetrics(source){
+ const pct='([+−-]?\\d+(?:[.,]\\d+)?[ \\t]*%)';
+ const qualifiers='(?:[ \\t*]+(?:perseroan|perusahaan|emiten|[A-Z]{4}))?';
+ const connector='[ \\t*]*(?:(?:masih|tercatat|sebesar|sekitar|mencapai|menjadi|adalah|kini|berpotensi|hingga|at|of)[ \\t*]+)*[:=]?[ \\t*]*';
+ const defs=[
+  ['Free Float','free[ \\t]+float'+qualifiers],
+  ['Haircut KPEI','haircut[ \\t]+KPEI(?:[ \\t]+atas[ \\t]+saham[ \\t]+[A-Z]{4})?'],
+  ['Konsentrasi kepemilikan','(?:konsentrasi[ \\t]+(?:kepemilikan(?:[ \\t]+saham)?|saham)|HSC concentration|ownership concentration)'+qualifiers]
+ ];
+ return defs.flatMap(([label,pattern])=>{
+  const m=new RegExp('(?:'+pattern+')'+connector+pct,'iu').exec(source);
+  return m?[{label,...investarMatchRange(m,1)}]:[];
+ });
+}
+
 function investarDetails(lines, headline) {
   const text = lines.join('\n');
   const counts = new Map();
@@ -632,7 +776,7 @@ function investarDetails(lines, headline) {
       counts.set(ticker, (counts.get(ticker) || 0) + 1);
     }
   }
-  const ticker = $('investarTicker').value.trim().toUpperCase() ||
+  const ticker = (hscCampaign(text) ? hscCampaignTicker(text) : '') || $('investarTicker').value.trim().toUpperCase() ||
     headline?.match(/^([A-Z]{4})(?=\s|$)/)?.[1] ||
     text.match(/\b(?:IDX\s*[:/\-]\s*|saham\s+|emiten\s+)([A-Z]{4})\b/)?.[1] ||
     [...counts].filter(([, count]) => count > 1).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
@@ -709,7 +853,7 @@ function investarBar(segments) {
 
 function investarOwnership(source, metrics, editable) {
   const percentage = value => Number(value.replace(/\s*%/, '').replace(',', '.'));
-  const threshold = investarMetric(source, 'Ambang HSC', 'ambang(?:[ \\t]+HSC)?', INVESTAR_PERCENT);
+  const threshold = hscCampaign(source) ? null : investarMetric(source, 'Ambang HSC', 'ambang(?:[ \\t]+HSC)?', INVESTAR_PERCENT);
   return metrics.filter(metric => ['Free Float', 'Konsentrasi kepemilikan'].includes(metric.label)).map(metric => {
     const amount = percentage(metric.value);
     if (!Number.isFinite(amount) || amount < 0 || amount > 100) return '';
@@ -727,8 +871,9 @@ function investarOwnership(source, metrics, editable) {
 }
 
 function investarHero(source, details, editable, headline, plan) {
-  const metrics = investarCollectMetrics(source);
-  for(const fact of plan.facts){
+  const fixedHsc=hscCampaign(source);
+  const metrics = fixedHsc ? hscCampaignMetrics(source) : investarCollectMetrics(source);
+  for(const fact of (fixedHsc ? [] : plan.facts)){
     const start=source.indexOf(fact.value);
     if(start>=0 && metrics.length<6 && !metrics.some(m=>m.value===fact.value))
       metrics.push({label:fact.label,value:fact.value,start});
@@ -746,8 +891,8 @@ function investarHero(source, details, editable, headline, plan) {
     section_label: '',
     ticker: editable({value: details.ticker, field: 'investarTicker'}, 'Kode saham'),
     ticker_dot: details.ticker ? '<span style="color:#5B9BFF">.</span>' : '',
-    company: issuerInline(details.company, editable({value: details.company, field: 'investarCompany'}, 'Nama perusahaan')),
-    headline: headline ? '<div style="font-size:20px;line-height:1.35;letter-spacing:0;margin-top:8px">' + editable(headline, 'Subjek email') + '</div>' : esc(plan.headline),
+    company: fixedHsc ? '' : issuerInline(details.company, editable({value: details.company, field: 'investarCompany'}, 'Nama perusahaan')),
+    headline: fixedHsc ? '' : headline ? '<div style="font-size:20px;line-height:1.35;letter-spacing:0;margin-top:8px">' + editable(headline, 'Subjek email') + '</div>' : esc(plan.headline),
     metrics: rows.join(''), ownership: investarOwnership(source, metrics, editable)
   });
 }
@@ -930,7 +1075,7 @@ function outreachRole(value){
 }
 function outreachShort(value,role){
  const t=String(value||'');
- if(role==='issue')return t.replace(/^Tahukah Bapak\/Ibu bahwa\s+/i,'').replace(/^Did you know that\s+/i,'').replace(/\?\s*(?=Berdasarkan|Hal ini)/i,'. ').replace(/Berdasarkan pengumuman terbaru BEI,\s*/i,'Menurut BEI, ');
+ if(role==='issue')return t.replace(/^Tahukah Bapak\/Ibu bahwa\s+/i,'').replace(/^Did you know that\s+/i,'').replace(/\?\s*(?=Berdasarkan|Hal ini|Konsentrasi)/i,'. ').replace(/Berdasarkan pengumuman terbaru BEI,\s*/i,'Menurut BEI, ');
  if(role==='risk')return t.replace(/^Kondisi ini berisiko\s+/i,'Berisiko ').replace(/melalui fasilitas pembiayaan transaksi/gi,'melalui pembiayaan transaksi');
  if(role==='benefit')return t.replace(/^Semakin cepat langkah strategis diambil, semakin besar peluang\s+/i,'Langkah strategis lebih awal membuka peluang ');
  return t;
@@ -1008,11 +1153,15 @@ function baseInvestarEmail({preview = false} = {}) {
   const inferredSubject = !explicitSubject && lines[1] && greetingPattern.test(lines[1].value) &&
     !greetingPattern.test(lines[0].value) && lines[0].value.length <= 240;
   const sourceHeadline = explicitSubject || inferredSubject ? lines.shift() : null;
-  const userSubject = $('investarSubject').value.trim();
+  const sourceTicker=hscCampaign(source)?hscCampaignTicker(source):'';
+  const savedSubject=$('investarSubject').value.trim();
+  const subjectTicker=savedSubject.match(/^([A-Z]{4})\s*(?:[|:–-]|$)/)?.[1];
+  const userSubject=sourceTicker&&subjectTicker&&sourceTicker!==subjectTicker?'':savedSubject;
   const headline = userSubject ? {value: userSubject, field: 'investarSubject'}
     : explicitSubject ? investarMatchRange(explicitSubject, 1, sourceHeadline.start) : sourceHeadline;
   const details = investarDetails(lines.map(line => line.value), headline?.value);
   if (headline) details.subject = headline.value.replace(/\*\*/g, '');
+  else if(sourceTicker&&subjectTicker&&sourceTicker!==subjectTicker)details.subject=sourceTicker+' | Diskusi Strategis dengan InveStar';
   const bodyOffset = lines[0]?.start ?? source.length;
   const bodyEdit = (target, label) => editable({...target, start: target.start + bodyOffset}, label);
   const rows = [investarFill('header', {ticker_badge: bannerTicker(details.ticker, source)})];
@@ -1044,7 +1193,7 @@ function baseInvestarEmail({preview = false} = {}) {
   for (let i = 0; i < content.length; i++) {
     const line = content[i];
     const text = line.value;
-    const intro = /:\s*$/.test(text) && numbered.test(content[i + 1]?.value || '');
+    const intro = /:\s*(?:\*\*)?\s*$/.test(text) && numbered.test(content[i + 1]?.value || '');
     if (intro || numbered.test(text)) {
       if (intro) i++;
       const steps = [];
@@ -1083,7 +1232,7 @@ function baseInvestarEmail({preview = false} = {}) {
   if (!pdfRendered && investarHttps(pdfInput)) rows.push(attachment());
   const ctaRow=campaignCtaRow(details.subject,discussionRendered,'pad',source);
   if(ctaRow){const pdfIndex=rows.findIndex(row=>row.includes('aria-label="Buka website InveStar Consulting"'));rows.splice(pdfIndex<0?rows.length:pdfIndex,0,ctaRow);}
-  const signoff = signoffIndex < 0 ? '' : lines.slice(signoffIndex).filter(line=>!/^\s*(?:salam hangat,?|investar(?: consulting)?)\s*$/i.test(line.value)).map(line=>editable(line,'Salam penutup')).join('<br>');
+  const signoff = signoffIndex < 0 ? '' : lines.slice(signoffIndex).filter(line=>!/^\s*(?:salam hangat,?|investar(?: consulting)?[.!]?)\s*$/i.test(line.value)).map(line=>editable(line,'Salam penutup')).join('<br>');
   rows.push(investarFill('footer', {signoff}));
   const theme=studioThemes[plan.theme];
   const colors={'#0A2856':theme.dark,'#061B3D':theme.dark,'#345783':'#53657A','#5B9BFF':'#A7C4E9','#123566':'#53657A'};
@@ -1303,7 +1452,7 @@ function initInvestar() {
   updateInvestarPdf();
   $('loadPadi').onclick = () => {
     if ($('investarText').value.trim() && $('investarText').value !== INVESTAR_MKNT &&
-        !confirm('Ganti naskah saat ini dengan contoh MKNT?')) return;
+        !confirm('Ganti naskah saat ini dengan contoh ERTX?')) return;
     for (const id of ['investarTicker', 'investarCompany', 'investarSubject', 'investarPdf']) $(id).value = '';
     $('investarText').value = INVESTAR_MKNT;
     visualOverrides={};LS.set('visualOverrides','{}');
@@ -1599,9 +1748,44 @@ function drawSettings(){const b=$('setBody');b.replaceChildren();const pv=LS.get
   const sh=el('button',{type:'button',text:'Tampil',onclick:()=>{key.type=key.type==='password'?'text':'password'}});
   b.append(el('label',{for:'r_'+k},[rd,document.createTextNode(' Aktif: '+PROV[k][0])]),el('div',{class:'row'},[key,sh]),el('label',{for:'m_'+k,text:'Model (bisa diubah)'}),mod)}
  b.append(el('h4',{text:'EmailJS'}));for(const[k,l]of[['service','Service ID'],['template','Template ID'],['public','Public Key']]){const i=el('input',{type:'password',id:'e_'+k,autocomplete:'off'});i.value=LS.get('ejs:'+k);i.oninput=()=>LS.set('ejs:'+k,i.value.trim());b.append(el('label',{for:'e_'+k,text:l}),i)}
- b.append(el('p',{class:'note',text:'Di EmailJS, gunakan {{{html_body}}} di isi pesan, {{subject}} di subjek, dan {{to_email}} di penerima. Untuk PDF, gunakan tautan di Detail email.'}));
+ b.append(el('p',{class:'note',text:'Di EmailJS, gunakan {{{html_body}}} di isi pesan, {{subject}} di subjek, {{to_email}} pada To Email, {{cc_email}} pada Cc, dan {{bcc_email}} pada Bcc. Untuk PDF, gunakan tautan di Detail email.'}));
 }
-async function sendMail(){const sv=LS.get('ejs:service'),tp=LS.get('ejs:template'),pk=LS.get('ejs:public');if(!sv||!tp||!pk||typeof emailjs==='undefined'){alert('Isi Service ID, Template ID, dan Public Key di Pengaturan (dan pastikan SDK EmailJS termuat).');return}
+/* Sender-only recipient selection. No changes to generated email markup. */
+function parseMailRecipients(value,field,required=false){
+ const raw=String(value||'').trim();
+ if(!raw){if(required)throw new Error('Kolom '+field+' wajib diisi.');return []}
+ const entries=raw.split(/[;,]/).map(v=>v.trim()).filter(Boolean);
+ const address=/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?)+$/i;
+ if(!entries.length||entries.some(v=>!address.test(v)||v.length>254))throw new Error('Periksa alamat email pada kolom '+field+'. Gunakan alamat email tanpa nama tampilan.');
+ return [...new Map(entries.map(v=>[v.toLowerCase(),v])).values()];
+}
+function collectMailRecipients(){
+ const dlg=$('dRecipients'),form=$('recipientForm'),error=$('recipientError');
+ form.reset();error.hidden=true;error.textContent='';
+ return new Promise(resolve=>{
+  let result=null;
+  const submit=e=>{
+   e.preventDefault();error.hidden=true;
+   try{
+    const to=parseMailRecipients($('mailTo').value,'To',true),cc=parseMailRecipients($('mailCc').value,'Cc'),bcc=parseMailRecipients($('mailBcc').value,'Bcc');
+    const seen=new Set();
+    for(const v of [...to,...cc,...bcc]){const k=v.toLowerCase();if(seen.has(k))throw new Error('Alamat yang sama tidak boleh muncul pada lebih dari satu kolom To, Cc, atau Bcc.');seen.add(k)}
+    result={to:to.join(', '),cc:cc.join(', '),bcc:bcc.join(', '),toCount:to.length,ccCount:cc.length,bccCount:bcc.length};
+    dlg.close();
+   }catch(e){error.textContent=e.message;error.hidden=false}
+  };
+  const cancel=()=>dlg.close();
+  form.addEventListener('submit',submit);
+  $('recipientCancel').addEventListener('click',cancel);
+  dlg.addEventListener('close',()=>{
+   form.removeEventListener('submit',submit);
+   $('recipientCancel').removeEventListener('click',cancel);
+   form.reset();error.textContent='';error.hidden=true;resolve(result);
+  },{once:true});
+  dlg.showModal();
+ });
+}
+async function sendMail(){const recipients=await collectMailRecipients();if(!recipients)return;const sv=LS.get('ejs:service'),tp=LS.get('ejs:template'),pk=LS.get('ejs:public');if(!sv||!tp||!pk||typeof emailjs==='undefined'){alert('Isi Service ID, Template ID, dan Public Key di Pengaturan (dan pastikan SDK EmailJS termuat).');return}
  if($('investarPdf').value.trim() && !investarHttps($('investarPdf').value)){alert('Perbaiki tautan PDF di Detail email.');return}
  const subject=emailSubject();let body,size;
  const siteBase=siteAssetBase(),trend=detectTrend($('investarText').value);let linked=false;
@@ -1614,10 +1798,8 @@ async function sendMail(){const sv=LS.get('ejs:service'),tp=LS.get('ejs:template
  }catch(e){alert(e.message);return}finally{BANNER_SCALE=0.5}
  if(size>49000){alert('Ukuran email '+(size/1000).toFixed(1)+' KB, melebihi batas template EmailJS (sekitar 50 KB) walau gambar sudah dikecilkan maksimal. Isi email tidak dipotong.\nUpload folder mail-assets ke repo GitHub Pages yang sama (gambar jadi tautan, ukuran turun), atau pakai Unduh EML.');return}
  const issues=deliveryIssues(body);if(issues.length&&!confirm('Pemeriksaan kompatibilitas:\n'+issues.join('\n')+'\nLanjut kirim?'))return;
- const to=prompt('Kirim ke alamat email (uji ke diri sendiri dulu):');if(!to)return;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim())){alert('Alamat email tidak valid.');return;}
- const params={to_email:to.trim(),subject,html_body:body};const payloadBytes=mailBytes(JSON.stringify(params));if(payloadBytes>=50000){alert('Ukuran parameter EmailJS '+(payloadBytes/1000).toFixed(1)+' KB. Pengiriman dihentikan agar tidak melebihi 50 KB; isi tidak dipotong.');return;}
- try{emailjs.init({publicKey:pk});await emailjs.send(sv,tp,params);alert('Terkirim ke '+to+' ('+(size/1000).toFixed(1)+' KB, utuh'+(linked?', gambar via tautan situs':'')+')')}catch(e){alert('Gagal kirim: '+(e.text||e.message||e))}}
+ const params={to_email:recipients.to,cc_email:recipients.cc,bcc_email:recipients.bcc,subject,html_body:body};const payloadBytes=mailBytes(JSON.stringify(params));if(payloadBytes>=50000){alert('Ukuran parameter EmailJS '+(payloadBytes/1000).toFixed(1)+' KB. Pengiriman dihentikan agar tidak melebihi 50 KB; isi tidak dipotong.');return;}
+ try{emailjs.init({publicKey:pk});await emailjs.send(sv,tp,params);alert('Terkirim melalui EmailJS. To: '+recipients.toCount+' | Cc: '+recipients.ccCount+' | Bcc: '+recipients.bccCount+' ('+(size/1000).toFixed(1)+' KB, utuh'+(linked?', gambar via tautan situs':'')+')')}catch(e){alert('Gagal kirim: '+(e.text||e.message||e))}}
 /* ===== Init ===== */
 function init(){
  for(const[k,v]of Object.entries(DESIGN.palet))$('palet').append(el('option',{value:k,text:v.nama}));
@@ -1643,7 +1825,7 @@ function init(){
  };
  $('dl').onclick=()=>{const a=el('a',{href:URL.createObjectURL(new Blob([clean()],{type:'text/html'})),download:'email.html'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  $('investarText').addEventListener('paste',()=>{const t=$('investarText');if(t.selectionStart===0&&t.selectionEnd===t.value.length){sharedRecord();visualOverrides={};manualFormats=[];LS.set('visualOverrides','{}');LS.set('manualFormats','[]');}});
- $('send').onclick=sendMail;const emlBtn=el('button',{type:'button',text:'Unduh EML',title:'Ekspor email HTML utuh untuk aplikasi email yang mendukung EML',onclick:downloadDeliveryEML});$('dl').after(emlBtn);$('aiBtn').onclick=()=>{$('aiMsg').textContent='Tempel naskah: desain langsung dibuat otomatis.';$('dAi').showModal()};$('aiRun').onclick=()=>runAi('ai');$('aiAuto').onclick=()=>runAi('auto');
+ $('send').onclick=async()=>{const button=$('send');if(button.disabled)return;button.disabled=true;try{await sendMail()}finally{button.disabled=false}};const emlBtn=el('button',{type:'button',text:'Unduh EML',title:'Ekspor email HTML utuh untuk aplikasi email yang mendukung EML',onclick:downloadDeliveryEML});$('dl').after(emlBtn);$('aiBtn').onclick=()=>{$('aiMsg').textContent='Tempel naskah: desain langsung dibuat otomatis.';$('dAi').showModal()};$('aiRun').onclick=()=>runAi('ai');$('aiAuto').onclick=()=>runAi('auto');
  $('cmdGo').onclick=runCmd;$('qBtn').onclick=()=>showReport();$('qFix').onclick=fixNow;$('qAi').onclick=polishNow;$('cmdIn').onkeydown=e=>{if(e.key==='Enter')runCmd()};
  $('aiText').addEventListener('paste',()=>setTimeout(()=>{if($('aiText').value.trim().length>=40){$('aiMsg').textContent=hasKey()?'Naskah ditempel: AI mendesain otomatis…':'Naskah ditempel: mendesain otomatis…';runAi(hasKey()?'ai':'auto')}},60));
  $('setBtn').onclick=()=>{drawSettings();$('dSet').showModal()};
@@ -1713,6 +1895,302 @@ polishNow=async function(){const b=$('qAi');if(!hasKey()){alert('Poles dengan AI
  try{const src=strs(S.doc).join('\n'),cur=JSON.stringify(S.doc,(k,v)=>k==='id'?undefined:v),r=await gen('Dokumen saat ini:\n'+cur+'\n\nPoles agar profesional sesuai aturan.',src,SYSP2),ex=applyDoc(finish(r.o,r.g,{}));ex.how='AI (poles profesional + pemeriksaan fakta)';showReport(ex)}
  catch(e){alert('Gagal: '+(e instanceof SyntaxError?'jawaban AI bukan JSON valid, coba lagi.':e.message))}
  b.disabled=false;b.textContent='✨ Poles dengan AI'};
+})();
+</script>
+
+<script id="studio-workspace-menu">
+/* Workspace-only menu grouping and appearance preference. */
+(function(){
+  const header=document.querySelector('body > header');
+  const byId=id=>document.getElementById(id);
+  const group=(name,children)=>{
+    const node=document.createElement('div');
+    node.className=name;
+    children.filter(Boolean).forEach(child=>node.appendChild(child));
+    return node;
+  };
+  const brand=header.querySelector('b'), spacer=header.querySelector('.sp');
+  const eml=byId('dl').nextElementSibling;
+  const theme=document.createElement('button');
+  theme.id='studioTheme';theme.type='button';
+  const top=group('studio-toolbar-top',[brand,byId('emailTemplate'),byId('undo'),byId('redo')]);
+  const actions=group('studio-toolbar-actions',[theme,byId('setBtn'),byId('send')]);
+  const tools=group('studio-toolbar-tools',[
+    group('studio-tool-group',[byId('classicStudio'),byId('palet'),byId('layout'),byId('vw')]),
+    group('studio-tool-group',[byId('sharedAI'),byId('sharedConnect'),byId('sharedStatus'),byId('aiBtn'),byId('qBtn')]),
+    group('studio-tool-group',[byId('copy'),byId('gmail'),byId('dl'),eml && eml.textContent.trim()==='Unduh EML'?eml:null])
+  ]);
+  if(spacer)spacer.hidden=true;
+  header.append(top,actions,tools);
+  const key='investar:workspaceAppearance:v1';
+  const root=document.documentElement;
+  let saved;
+  try{saved=localStorage.getItem(key)}catch(e){}
+  function apply(mode){
+    const dark=mode==='dark';
+    root.dataset.studioTheme=dark?'dark':'light';
+    theme.setAttribute('aria-pressed',String(dark));
+    theme.title=dark?'Beralih ke tema terang':'Beralih ke tema gelap';
+    theme.setAttribute('aria-label',theme.title);
+    theme.innerHTML=dark?'☀ Tema terang':'☾ Tema gelap';
+    try{localStorage.setItem(key,mode)}catch(e){}
+  }
+  theme.addEventListener('click',()=>apply(root.dataset.studioTheme==='dark'?'light':'dark'));
+  apply(saved==='dark'?'dark':'light');
+})();
+</script>
+<style id="tracking-only-style">
+#trackingPanel{width:min(1000px,94vw);max-width:none;max-height:90vh}
+#trackingPanel .et-head,#trackingPanel .et-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#trackingPanel .et-head h2{margin:0}
+#trackingPanel form{margin:12px 0}
+#trackingPanel .et-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px 12px}
+#trackingPanel .et-grid label{margin-top:0}
+#trackingPanel .et-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#trackingPanel section{min-height:0;display:block;background:transparent;padding:0;overflow:visible}
+#trackingPanel [hidden]{display:none!important}
+#trackingPanel .et-list{display:grid;gap:10px;margin-top:12px}
+#trackingPanel .et-card{border:1px solid var(--bd);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+#trackingPanel .et-card h4{margin:0 0 4px}
+#trackingPanel .et-detail{color:var(--mu);margin:4px 0}
+#trackingPanel textarea{min-height:80px}
+#trackingPanel .et-steps:empty{display:none}
+#trackingPanel details{margin:12px 0}
+#trackingPanel summary{cursor:pointer}
+#trackingPanel .et-confirm{display:flex;gap:8px;align-items:center}
+#trackingPanel output{display:block;margin:8px 0}
+#trackingPanel #etHistoryList{padding:0 0 0 22px}
+#trackingPanel .et-history-event{list-style:none;border-left:1px solid var(--bd);position:relative;padding:0 0 16px 14px}
+#trackingPanel .et-history-event::before{content:"";position:absolute;width:7px;height:7px;border:2px solid var(--pn);border-radius:50%;left:-6px;top:5px;background:var(--ac)}
+#trackingPanel .et-history-event h4{margin:2px 0 0}
+#trackingPanel .et-history-event p{margin:3px 0}
+</style>
+<dialog id="trackingPanel" aria-labelledby="trackingTitle">
+ <div class="et-head"><h2 id="trackingTitle">Email Tracking</h2><button type="button" id="etClose">Tutup</button></div>
+ <details id="etConnect">
+  <summary>Koneksi server</summary>
+  <form id="etLogin">
+   <label for="etToken">Token akses dashboard</label>
+   <div class="row"><input id="etToken" type="password" autocomplete="off" required><button class="p">Hubungkan</button></div>
+  </form>
+  <p class="note" id="etConnectionHint"></p>
+ </details>
+ <output id="etStatus" aria-live="polite"></output>
+ <div class="et-tabs" aria-label="Bagian Email Tracking">
+  <button type="button" data-et-tab="dash">Dashboard</button>
+  <button type="button" data-et-tab="history">Email Activity History</button>
+  <button type="button" data-et-tab="send">Jadwalkan email</button>
+  <button type="button" data-et-tab="crm">CRM</button>
+ </div>
+ <section data-et-page="dash">
+  <div class="et-bar"><strong>Aktivitas email</strong><button type="button" id="etRefresh">Muat ulang</button></div>
+  <p class="note">Dibuka dan diklik adalah sinyal dari pemuatan gambar dan tautan, bukan bukti aktivitas manusia.</p>
+  <div id="etSummary" class="et-detail"></div><div class="et-list" id="etCampaigns"></div>
+ </section>
+ <section data-et-page="history" hidden>
+  <div class="et-bar"><strong>Email Tracking Timeline</strong><button type="button" id="etHistoryRefresh">Muat ulang</button></div>
+  <div class="et-grid">
+   <div><label for="etHistoryEmail">Email terkirim</label><select id="etHistoryEmail"></select></div>
+   <div><label for="etHistoryKind">Filter aktivitas</label><select id="etHistoryKind"><option value="all">Semua aktivitas</option><option value="engagement">Buka, klik, dan balasan</option><option value="delivery">Pengiriman, follow-up, dan pengingat</option></select></div>
+  </div>
+  <output id="etHistoryStatus" aria-live="polite"></output>
+  <ol id="etHistoryList"></ol>
+  <button type="button" id="etHistoryMore" hidden>Muat aktivitas sebelumnya</button>
+  <p class="note">Sinyal buka dan klik dapat berasal dari proxy gambar atau pemindai tautan. Sinyal sejenis yang berdekatan dikelompokkan per tahap dan tautan dalam jendela 15 detik.</p>
+ </section>
+ <section data-et-page="send" hidden>
+  <form id="etQueue">
+   <div class="et-grid">
+    <div><label for="etTo">Email penerima</label><input id="etTo" type="email" required list="etAddresses"><datalist id="etAddresses"></datalist></div>
+    <div><label for="etSubject">Subjek</label><input id="etSubject" type="text" maxlength="180" required></div>
+    <div><label for="etTime">Tanggal dan jam kirim</label><input id="etTime" type="datetime-local"><small id="etZone" class="note"></small></div>
+    <div><label for="etRemind">Ingatkan setelah dibuka, belum dibalas (jam)</label><input id="etRemind" type="number" min="0" max="720" step="1" value="24"></div>
+   </div>
+   <label for="etBody">Isi email</label><textarea id="etBody" placeholder="Tulis pesan atau gunakan desain aktif."></textarea>
+   <div class="et-bar"><button type="button" id="etUse">Gunakan desain aktif</button><small id="etSource" class="note">Mode teks biasa</small></div>
+   <label class="et-confirm"><input type="checkbox" id="etTrack">Aktifkan deteksi buka dan klik untuk email ini</label>
+   <details id="etSeqDetails"><summary>Rangkaian follow-up otomatis</summary>
+    <p class="note">Email lanjutan dikirim di thread yang sama hanya jika belum ada balasan yang terdeteksi. Jeda dihitung setelah tahap sebelumnya dikirim.</p>
+    <div id="etSequence" class="et-list et-steps"></div><button type="button" id="etAdd">+ Tambah follow-up</button>
+   </details>
+   <button class="p" id="etSubmit">Masukkan ke antrean</button>
+  </form>
+ </section>
+ <section data-et-page="crm" hidden>
+  <form id="etContact">
+   <div class="et-grid">
+    <div><label for="etName">Nama</label><input id="etName" type="text" maxlength="150"></div>
+    <div><label for="etRole">Jabatan</label><input id="etRole" type="text" maxlength="150"></div>
+    <div><label for="etCompany">Perusahaan</label><input id="etCompany" type="text" maxlength="150"></div>
+    <div><label for="etEmail">Email</label><input id="etEmail" type="email" required></div>
+   </div>
+   <p><button class="p" id="etSaveContact">Simpan kontak</button></p>
+  </form>
+  <label for="etSearch">Cari kontak atau perusahaan</label><input id="etSearch" type="search">
+  <div class="et-list" id="etContacts"></div>
+ </section>
+</dialog>
+<script id="tracking-only-script">
+(()=>{
+ const by=id=>document.getElementById(id), dlg=by('trackingPanel');
+ const nav=document.createElement('button');nav.type='button';nav.textContent='Email Tracking';nav.id='etNav';nav.setAttribute('aria-haspopup','dialog');
+ by('emailTemplate').after(nav);
+ const names={queued:'Terjadwal',sending:'Mengirim',sent:'Terkirim',cancelled:'Dibatalkan',review:'Perlu ditinjau'};
+ let key='',state=null,design='',timer=null,loading=false;
+ let historyNext=null,historyRequest=0;
+ const say=t=>by('etStatus').textContent=t;
+ const ms=n=>n?new Date(n).toLocaleString('id-ID'):'—';
+ const E=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
+ const button=(text,fn)=>{const n=E('button',text);n.type='button';n.onclick=fn;return n};
+ const page=name=>{
+  for(const el of dlg.querySelectorAll('[data-et-page]'))el.hidden=el.dataset.etPage!==name;
+  for(const el of dlg.querySelectorAll('[data-et-tab]'))el.setAttribute('aria-pressed',String(el.dataset.etTab===name));
+ };
+ for(const el of dlg.querySelectorAll('[data-et-tab]'))el.onclick=()=>{const name=el.dataset.etTab;page(name);if(name==='history')showHistory()};
+ by('etZone').textContent=(Intl.DateTimeFormat().resolvedOptions().timeZone||'Zona waktu perangkat')+' · kosong = segera';
+ by('etConnectionHint').textContent=location.protocol==='file:'?'Buka Mail Studio dari server Email Tracking, bukan langsung dari file HTML. Panduan tersedia dalam paket backend.':'Masukkan token yang ditetapkan pada server. Token tidak disimpan di browser.';
+ const api=async(s,data)=>{
+  if(location.protocol==='file:')throw Error('Server belum terhubung. Buka Mail Studio dari alamat server Email Tracking.');
+  if(!key)throw Error('Hubungkan server terlebih dahulu.');
+  const response=await fetch('/api/tracking/'+s,{method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store',signal:AbortSignal.timeout(12000)});
+  const a=await response.json().catch(()=>null);
+  if(!response.ok||!a)throw Error(a?.error||'Server Email Tracking belum tersedia di alamat ini.');
+  return a;
+ };
+ const historyDate=t=>new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(t);
+ const historyLabels={created:'Email masuk antrean',queued:'Tahap dijadwalkan',sending:'Pengiriman dimulai',sent:'Diterima untuk dikirim oleh Gmail',review:'Perlu ditinjau',opened:'Sinyal buka email',clicked:'Sinyal klik tautan',replied:'Balasan terdeteksi',reminder:'Pengingat muncul di dashboard',paused:'Rangkaian dijeda',resumed:'Rangkaian dilanjutkan',cancelled:'Tahap dibatalkan',held:'Follow-up ditahan',recovered:'Pemeriksaan balasan kembali tersedia'};
+ function historyOptions(){
+  const picker=by('etHistoryEmail'), current=picker.value;
+  picker.replaceChildren();
+  for(const c of (state?.campaigns||[]).filter(x=>x.jobs.some(j=>j.sent))){
+   const o=E('option',c.subject+' — '+c.email+' · '+ms(c.jobs.find(j=>j.sent).sent));o.value=c.id;picker.append(o);
+  }
+  if([...picker.options].some(o=>o.value===current))picker.value=current;
+  picker.disabled=!picker.options.length;
+ }
+ async function showHistory(more=false){
+  const id=by('etHistoryEmail').value, filter=by('etHistoryKind').value, serial=++historyRequest;
+  const list=by('etHistoryList'), status=by('etHistoryStatus'), moreButton=by('etHistoryMore');
+  const before=more?historyNext:null;moreButton.hidden=true;
+  if(!more){list.replaceChildren();historyNext=null}
+  if(!id){status.textContent=state?'Belum ada email terkirim.':'Hubungkan server untuk melihat timeline.';return}
+  status.textContent='Memuat aktivitas…';
+  try{
+   const params=new URLSearchParams({id,kind:filter});if(before)params.set('before',before);
+   const history=await api('activity?'+params);
+   if(serial!==historyRequest)return;
+   status.textContent=history.campaign.email+' · '+(history.campaign.tracking?'Pelacakan buka/klik aktif':'Pelacakan buka/klik nonaktif')+(history.campaign.replied?' · Sudah dibalas':'');
+   if(!history.items.length&&!list.childElementCount)list.append(E('li','Belum ada aktivitas untuk filter ini.'));
+   for(const event of history.items){
+    const card=E('li');card.className='et-history-event';
+    const stamp=E('time',historyDate(event.at));stamp.dateTime=new Date(event.at).toISOString();
+    const stage=event.seq===null?'':event.seq===0?' · Email pertama':' · Follow-up '+event.seq;
+    card.append(stamp,E('h4',(historyLabels[event.kind]||event.kind)+stage));
+    const info=[event.planned?'Jadwal: '+historyDate(event.planned):'',event.destination?'Tautan: '+event.destination:'',event.detail,
+     event.hits>1?event.hits+' sinyal · terakhir '+historyDate(event.last_at):'',event.legacy?'Data yang tersedia dari versi sebelumnya':''].filter(Boolean);
+    for(const text of info){const d=E('p',text);d.className='et-detail';card.append(d)}
+    list.append(card);
+   }
+   historyNext=history.next;moreButton.hidden=!historyNext;
+  }catch(err){if(serial===historyRequest){status.textContent=err.message;moreButton.hidden=!historyNext}}
+ }
+ by('etHistoryEmail').onchange=()=>showHistory();
+ by('etHistoryKind').onchange=()=>showHistory();
+ by('etHistoryRefresh').onclick=()=>showHistory();
+ by('etHistoryMore').onclick=()=>showHistory(true);
+ function contacts(){
+  const list=by('etContacts');list.replaceChildren();
+  if(!state){list.append(E('p','Hubungkan server untuk melihat kontak.'));return}
+  const term=by('etSearch').value.trim().toLowerCase();
+  for(const c of state.contacts.filter(c=>[c.name,c.role,c.company,c.email].join(' ').toLowerCase().includes(term))){
+    const card=E('div');card.className='et-card';card.append(E('h4',c.name||c.email),E('p',[c.role,c.company,c.email].filter(Boolean).join(' · ')),
+      button('Edit',()=>{for(const [id,k] of [['etName','name'],['etRole','role'],['etCompany','company'],['etEmail','email']])by(id).value=c[k];by('etName').focus()}),
+      button('Jadwalkan',()=>{by('etTo').value=c.email;page('send');by('etSubject').focus()}));list.append(card);
+  }
+  if(!list.childElementCount)list.append(E('p','Belum ada kontak yang cocok.'));
+ }
+ function draw(){
+  const a=state?.campaigns||[], el=by('etCampaigns'), addresses=by('etAddresses');el.replaceChildren();addresses.replaceChildren();
+  historyOptions();
+  for(const c of state?.contacts||[]){const o=E('option');o.value=c.email;o.label=[c.name,c.company].filter(Boolean).join(' · ');addresses.append(o)}
+  const sent=a.filter(c=>c.jobs.some(j=>j.sent));
+  by('etSummary').textContent=state?[
+   ['Terkirim',sent.length],['Sinyal buka',a.filter(c=>c.jobs.some(j=>j.opened)).length],
+   ['Sinyal klik',a.filter(c=>c.jobs.some(j=>j.clicked)).length],['Dibalas',a.filter(c=>c.replied).length],
+   ['Belum ada balasan',sent.filter(c=>!c.replied).length],['Pengingat',a.filter(c=>c.notice&&!c.replied&&!c.paused).length]
+  ].map(([k,n])=>k+': '+n).join(' · '):'';
+  if(!a.length)el.append(E('p',state?'Belum ada email dalam antrean atau histori.':'Hubungkan server untuk melihat aktivitas email.'));
+  for(const c of a){
+   const card=E('article');card.className='et-card';
+   card.append(E('h4',c.subject),E('div',[c.name,c.company,c.email].filter(Boolean).join(' · ')));
+   const status=E('p',c.replied?'Dibalas: '+ms(c.replied):c.paused?'Dijeda':c.jobs.some(j=>j.sent)?'Belum ada balasan':'Menunggu pengiriman');
+   status.className='et-detail';card.append(status);
+   if(c.notice&&!c.replied&&!c.paused){const n=E('p','Pengingat: email terbuka dan belum ada balasan · '+ms(c.notice));n.className='warn';card.append(n)}
+   if(c.issue)card.append(E('p',c.issue));
+   const steps=E('ul');
+   for(const j of c.jobs){
+    steps.append(E('li',(j.seq?'Follow-up '+j.seq:'Email pertama')+' · '+(names[j.status]||j.status)+' · '+ms(j.sent||j.due)+
+     (j.opened?' · Buka: '+ms(j.opened):'')+(j.clicked?' · Klik: '+ms(j.clicked):'')+(j.error?' · '+j.error:'')));
+   }
+   card.append(steps);
+   if(c.jobs.some(j=>j.sent))card.append(button('Lihat timeline',()=>{by('etHistoryEmail').value=c.id;page('history');showHistory()}));
+   if(c.jobs.some(j=>j.status==='queued')&&!c.replied){
+    const ctl=async action=>{if(action==='cancel'&&!confirm('Batalkan semua tahap yang belum dikirim?'))return;try{await api('control',{id:c.id,action});await refresh(true)}catch(e){say(e.message)}};
+    card.append(button(c.paused?'Lanjutkan':'Jeda',()=>ctl(c.paused?'resume':'pause')),button('Batalkan antrean',()=>ctl('cancel')));
+   }
+   el.append(card);
+  }
+  by('etSubmit').disabled=!state||(!state.gmailReady&&!state.testMode);
+  by('etSaveContact').disabled=!state;
+  contacts();
+ }
+ async function refresh(show=false){
+  if(loading||!key)return;loading=true;
+  try{state=await api('state');draw();
+   if(show)say(state.testMode?'Mode simulasi. Tidak ada email nyata yang dikirim.':state.gmailReady?'Server terhubung.':'Server terhubung; Gmail belum dikonfigurasi.');
+  }catch(err){state=null;draw();say(err.message);by('etConnect').open=true}
+  finally{loading=false}
+ }
+ nav.onclick=()=>{dlg.showModal();by('etConnect').open=!key;draw();if(key)refresh(true);timer=setInterval(()=>refresh(),15000)};
+ by('etClose').onclick=()=>dlg.close();
+ dlg.addEventListener('close',()=>{clearInterval(timer);timer=null});
+ by('etLogin').onsubmit=async e=>{e.preventDefault();key=by('etToken').value.trim();by('etToken').value='';await refresh(true);if(!dlg.querySelector('[data-et-page=history]').hidden)showHistory()};
+ by('etRefresh').onclick=()=>key?refresh(true):say('Hubungkan server terlebih dahulu.');
+ by('etSearch').oninput=contacts;
+ by('etContact').onsubmit=async e=>{
+  e.preventDefault();by('etSaveContact').disabled=true;
+  try{await api('contact',{email:by('etEmail').value,name:by('etName').value,role:by('etRole').value,company:by('etCompany').value});e.target.reset();await refresh();say('Kontak tersimpan.')}
+  catch(err){say(err.message)}finally{by('etSaveContact').disabled=!state}
+ };
+ by('etUse').onclick=()=>{
+  try{
+   const h=clean(), subject=emailSubject();
+   if(typeof h!=='string'||!h||!subject)throw Error('Desain atau subjek belum tersedia.');
+   design=h;by('etSubject').value=subject.slice(0,180);by('etBody').value='';by('etBody').disabled=true;
+   const reset=button('Kembali ke teks biasa',()=>{design='';by('etSource').textContent='Mode teks biasa';by('etBody').disabled=false});
+   by('etSource').replaceChildren(E('span','Desain aktif disalin. '),reset);
+  }catch(e){say(e.message||'Gagal memuat desain aktif.')}
+ };
+ by('etAdd').onclick=()=>{
+  const root=by('etSequence');if(root.childElementCount>=5)return say('Maksimal lima follow-up.');
+  const block=E('div');block.className='et-card';const id='etStep'+crypto.randomUUID();
+  const h=E('label','Jeda setelah email sebelumnya (jam)');h.htmlFor=id+'Hours';
+  const hours=E('input');hours.id=h.htmlFor;hours.type='number';hours.min=1;hours.max=720;hours.step=1;hours.value='48';hours.required=true;
+  const l=E('label','Isi follow-up');l.htmlFor=id+'Body';const text=E('textarea');text.id=l.htmlFor;text.required=true;text.maxLength=10000;
+  block.append(h,hours,l,text,button('Hapus tahap',()=>block.remove()));root.append(block);hours.focus();
+ };
+ by('etQueue').onsubmit=async e=>{
+  e.preventDefault();
+  const when=by('etTime').value, sequence=[...by('etSequence').children].map(n=>({hours:Number(n.querySelector('input').value),body:n.querySelector('textarea').value}));
+  const d={email:by('etTo').value,subject:by('etSubject').value,body:design||by('etBody').value,html:Boolean(design),due:when?new Date(when).toISOString():null,remind:Number(by('etRemind').value||0),track:by('etTrack').checked,sequence};
+  if(!d.body.trim())return say('Isi email masih kosong.');
+  if(!confirm('Masukkan ke antrean untuk '+d.email+'?\nJadwal: '+(when?ms(Date.parse(d.due)):'segera')+'\nTahap follow-up: '+sequence.length))return;
+  by('etSubmit').disabled=true;
+  try{
+   await api('campaign',d);e.target.reset();by('etSequence').replaceChildren();design='';by('etBody').disabled=false;by('etSource').textContent='Mode teks biasa';
+   page('dash');await refresh();say('Email tercatat di antrean. Belum dinyatakan terkirim.');
+  }catch(err){say(err.message)}finally{by('etSubmit').disabled=!state||(!state.gmailReady&&!state.testMode)}
+ };
 })();
 </script>
   <script>
