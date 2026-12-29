@@ -244,7 +244,7 @@ dialog button{min-height:38px}
 <aside class="r" id="panel"></aside>
 <aside id="investarInput" hidden>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><label for="investarText">Naskah email</label><button id="loadBuah" type="button">Contoh BUAH</button><button id="loadPadi" type="button">Contoh AMAN</button><button id="loadMknt" type="button">Contoh MKNT</button></div>
-  <textarea id="investarText" placeholder="Tempel naskah email di sini" spellcheck="false"></textarea>
+  <textarea id="investarText" placeholder="Tempel naskah email di sini" spellcheck="false"></textarea><div id="investarSummaryControl"><label for="investarSummaryMode">Panjang narasi email</label><select id="investarSummaryMode"><option value="compact" selected>Ringkas otomatis (default)</option><option value="full">Naskah lengkap</option></select><small class="note">Ringkas narasi tanpa mengubah sumber, angka penting, atau jadwal.</small></div>
   <details>
     <summary>Detail email (opsional)</summary>
     <label for="investarTicker">Kode saham</label><input id="investarTicker" type="text" placeholder="Otomatis dari naskah">
@@ -644,6 +644,102 @@ function campaignClipboardMarkup(plain,html){
  }
  return out;
 }
+function compactCampaignCopy(source,kind='insight'){
+ const original=String(source||'').trim();if(!original)return original;
+ const clean=t=>t.replace(/\*\*|\*|__|\^\^/g,'');
+ const words=t=>clean(t).trim().split(/\s+/).filter(Boolean).length;
+ const numbers=t=>(clean(t).match(/\d+(?:[.,]\d+)*/g)||[]).sort().join('|');
+ const markers=t=>[(t.match(/\*\*/g)||[]).length,(t.match(/(?<!\*)\*(?!\*)/g)||[]).length,(t.match(/__/g)||[]).length,(t.match(/\^\^/g)||[]).length].join('|');
+ if(words(original)<14)return original;
+ let text=original;
+ const rules=[
+  [/\bSetelah pelaksanaan\s+(\*?private placement\*?)\s+pada\s+/gi,'Pasca $1 '],
+  [/\bSetelah pelaksanaan\s+/gi,'Setelah '],
+  [/\btercatat\s+(\*\*\d[\d.,]*%\*\*) per akhir bulan\b/gi,'$1 per akhir bulan'],
+  [/\bNamun, dalam evaluasi ([^,.]+), BEI dan KSEI masih mencatat\b/g,'Evaluasi BEI dan KSEI $1 masih mencatat'],
+  [/\bNamun, dalam evaluasi\s+/g,'Namun, pada evaluasi '],
+  [/\b(konsentrasi kepemilikan [A-Z]{4}) sebesar\s+/g,'$1 '],
+  [/\bEvaluasi BEI dan KSEI\b/g,'Evaluasi BEI/KSEI'],
+  [/\bfokusnya memperluas sebaran kepemilikan di luar kelompok pemegang saham terbesar\b/gi,'fokusnya memperluas sebaran saham di luar pemegang terbesar'],
+  [/\bsebaran kepemilikan\b/gi,'sebaran saham'],
+  [/\bDengan (\*?free float\*?) yang sudah melampaui\b/gi,'Meski $1 melampaui'],
+  [/\bfokus berikutnya adalah\s+/gi,'fokusnya '],
+  [/\bdi luar kelompok pemegang saham terbesar\b/gi,'di luar pemegang saham terbesar'],
+  [/\bpada periode yang sama tahun lalu\b/gi,'YoY'],
+  [/\bPerbaikan ini memberi ([A-Z]{4}) bahan untuk berdialog dengan investor tentang\b/g,'Dialog investor $1 dapat menyoroti'],
+  [/\bpendorong kenaikan laba\b/gi,'pendorong laba'],
+  [/\bdampak penambahan modal terhadap posisi keuangan\b/gi,'dampak tambahan modal pada keuangan'],
+  [/\barah bisnis Perseroan setelah berganti nama menjadi\b/gi,'arah bisnis pasca berganti nama menjadi'],
+  [/\bsetelah berganti nama menjadi\b/gi,'pasca perubahan nama menjadi'],
+  [/\bMemetakan struktur kepemilikan\b/g,'Memetakan kepemilikan'],
+  [/\bmenyimulasikan sebaran saham yang diperlukan untuk turun ke bawah ambang\b/gi,'menyimulasikan sebaran saham agar turun di bawah'],
+  [/\bMengkaji penempatan saham pemegang saham utama kepada beberapa investor independen dengan mempertimbangkan\b/g,'Mengkaji penempatan saham pemegang saham utama ke beberapa investor independen, mempertimbangkan'],
+  [/\bmemetakan calon investor untuk dijangkau saat perdagangan di pasar reguler kembali dibuka\b/gi,'memetakan calon investor saat pasar reguler kembali dibuka'],
+  [/\bMenyiapkan komunikasi investor tentang kinerja dan arah bisnis ([A-Z]{4}), serta memetakan calon investor\b/g,'Menyiapkan komunikasi kinerja dan arah bisnis $1 serta memetakan calon investor'],
+  [/\bDengan memulai pemetaan sekarang, ([A-Z]{4}) dapat menyiapkan\b/g,'Pemetaan awal membantu $1 menyiapkan'],
+  [/\bstrategi kepemilikan dan komunikasi investor sambil menunggu keputusan\b/gi,'strategi kepemilikan dan komunikasi investor sembari menunggu keputusan'],
+  [/\bmengenai pembukaan kembali perdagangan\b/gi,'terkait pembukaan kembali perdagangan'],
+  [/\bdalam rangka untuk\b/gi,'untuk'],
+  [/\bdengan tujuan untuk\b/gi,'untuk'],
+  [/\bdalam upaya untuk\b/gi,'untuk'],
+  [/\bdalam rangka\b/gi,'untuk'],
+  [/\bmelalui pelaksanaan\b/gi,'melalui'],
+  [/\bmelakukan pemetaan terhadap\b/gi,'memetakan'],
+  [/\bmelakukan evaluasi terhadap\b/gi,'mengevaluasi'],
+  [/\bmelakukan kajian terhadap\b/gi,'mengkaji'],
+  [/\bmelakukan analisis terhadap\b/gi,'menganalisis'],
+  [/\bmelakukan identifikasi terhadap\b/gi,'mengidentifikasi'],
+  [/\bmelakukan penyusunan\b/gi,'menyusun'],
+  [/\bmelakukan pengembangan\b/gi,'mengembangkan'],
+  [/\bmelakukan peningkatan\b/gi,'meningkatkan'],
+  [/\bmelakukan penguatan\b/gi,'memperkuat'],
+  [/\bmelakukan perluasan\b/gi,'memperluas'],
+  [/\bmelakukan diversifikasi\b/gi,'mendiversifikasi'],
+  [/\bmelakukan optimalisasi\b/gi,'mengoptimalkan'],
+  [/\bmemberikan dukungan terhadap\b/gi,'mendukung'],
+  [/\bmemberikan kontribusi terhadap\b/gi,'berkontribusi pada'],
+  [/\bmenjadi salah satu faktor yang dapat\b/gi,'dapat'],
+  [/\bmemiliki potensi untuk\b/gi,'berpotensi'],
+  [/\bmemiliki kemampuan untuk\b/gi,'mampu'],
+  [/\bmemiliki peluang untuk\b/gi,'berpeluang'],
+  [/\bmerupakan salah satu upaya untuk\b/gi,'merupakan upaya untuk'],
+  [/\bsalah satu hal yang menjadi fokus\b/gi,'salah satu fokus'],
+  [/\bberbagai macam\b/gi,'berbagai'],
+  [/\bsecara lebih efektif dan efisien\b/gi,'lebih efektif dan efisien'],
+  [/\bpada saat ini\b/gi,'saat ini'],
+  [/\bpada saat\b/gi,'saat'],
+  [/\bdi masa yang akan datang\b/gi,'ke depan'],
+  [/\bke depannya\b/gi,'ke depan'],
+  [/\bPerlu diketahui bahwa\s+/g,''],
+  [/\bDapat kami sampaikan bahwa\s+/g,''],
+  [/\bSebagai informasi,\s+/g,''],
+  [/\bPada dasarnya,\s+/g,''],
+  [/\bdalam hal ini,\s+/gi,''],
+  [/\bsecara keseluruhan,\s+/gi,''],
+  [/\b(in order to)\b/gi,'to'],
+  [/\bwith the aim of\b/gi,'to'],
+  [/\bhas the potential to\b/gi,'may'],
+  [/\bcarry out an assessment of\b/gi,'assess'],
+  [/\bconduct an analysis of\b/gi,'analyse'],
+  [/\bat this point in time\b/gi,'now']
+ ];
+ for(const [re,replace] of rules){
+  const next=text.replace(re,replace);
+  if(numbers(next)===numbers(text)&&markers(next)===markers(text)&&words(next)<=words(text))text=next;
+ }
+ // Drop only boilerplate sentences that repeat courtesy rather than business content.
+ // Protect facts, named entities, dates, percentages, risk and conditional qualifiers.
+ const sentences=text.split(/(?<=[.!?])\s+/);
+ const generic=/^(?:kami berharap (?:informasi|penjelasan) ini (?:bermanfaat|dapat bermanfaat|dapat membantu)|semoga (?:informasi|penjelasan) ini bermanfaat|terima kasih atas (?:perhatian|waktu|kesempatan)(?: bapak\/?ibu)?|demikian (?:informasi|penjelasan) (?:yang dapat kami sampaikan|ini))\s*[.!]?$/i;
+ if(sentences&&sentences.length>1){
+  const kept=sentences.filter(x=>!generic.test(clean(x).trim()));
+  if(kept.length){const next=kept.join(' ').trim();if(numbers(next)===numbers(text)&&markers(next)===markers(text))text=next;}
+ }
+ // Never truncate in the middle of a sentence or discard data to hit a word quota.
+ text=text.replace(/\s{2,}/g,' ').trim();
+ if(text.startsWith('Pasca-*'))text=text.replace(/^Pasca-(\*[^*]+\*)/,'Pasca $1');
+ return words(text)<=words(original)&&numbers(text)===numbers(original)&&markers(text)===markers(original)?text:original;
+}
 function stripCampaignSignoff(value){
  const lines=String(value??'').split(/\r?\n/);
  const clean=line=>line.replace(/\*\*|\*|__|\^\^/g,'').trim();
@@ -655,7 +751,7 @@ const INVESTAR_MKNT = "Yth. Bapak Santoso Widjojo dan Ibu Shella Octavia,\n\nSet
 const INVESTAR_AMAN = "Yth. Bapak Adi Saputra Tedja Surya dan Bapak Marcos Iwan,\n\nAMAN baru masuk daftar *High Shareholding Concentration* (HSC) pada evaluasi November 2026, dengan konsentrasi kepemilikan **99,105%**. Sementara itu, *free float* per 31 Oktober 2026 tercatat **10,97%**, sekitar **4 poin persentase** dari target 15%. Struktur penempatan saham dapat dirancang untuk mengejar kedua sasaran sekaligus, dengan memperhitungkan jumlah saham yang dialihkan dan sebarannya di antara investor baru.\n\nDi sisi bisnis, **laba bersih 9M26 naik 10,8% menjadi Rp58,6 miliar**. Kenaikan ini membuka ruang untuk berdialog dengan calon investor tentang prospek kawasan industri dan pergudangan **Safe N Lock** serta kontribusinya terhadap kinerja AMAN.\n\n**Why wait? InveStar dapat membantu AMAN melalui tiga langkah:**\n\n1. **Exit HSC** – Menyimulasikan jumlah dan sebaran saham yang diperlukan untuk menurunkan konsentrasi kepemilikan ke bawah ambang **92,5%**.\n\n2. **Unlock Free Float** – Mengkaji *placement* saham pemegang saham utama kepada beberapa investor independen, atau *rights issue* jika Perseroan membutuhkan modal baru.\n\n3. **Boost Liquidity** – Menjangkau investor yang berfokus pada properti industri dan logistik dengan menjelaskan kinerja AMAN dan prospek Safe N Lock.\n\nDengan memulai lebih awal, AMAN dapat menguji minat investor dan menilai dampak tiap opsi terhadap *free float* dan konsentrasi kepemilikan sebelum memilih struktur transaksi.\n\nApakah Bapak berdua berkenan berdiskusi selama **20–30 menit pada 10 atau 11 Desember 2026**?\n\nTerlampir Company Profile InveStar sebagai bahan pengenalan.\n\nSalam hangat,\n**InveStar**";
 const INVESTAR_BUAH = "**Subject: BUAH Masuk HSC — Strategi Menuju Free Float 15%**\n\nYth. Bapak/Ibu,\n\nBUAH masuk daftar HSC November 2026 dengan **95,35% saham terkonsentrasi pada 10 pemegang saham terbesar**. Sementara itu, **free float tercatat 12,23% per 31 Oktober 2026**, atau **2,77 poin persentase** di bawah 15%. Ini menjadi momentum bagi BUAH untuk mengkaji opsi yang dapat memperluas basis pemegang saham sekaligus menambah porsi saham yang tersedia bagi investor publik.\n\nPada 9M26, **penjualan neto BUAH tumbuh 18,1% menjadi Rp2,82 triliun**, sementara **laba bersih turun 8,8% menjadi Rp45,0 miliar**. Perkembangan ini membuka ruang untuk menjelaskan kepada calon investor bagaimana skala jaringan distribusi dan fasilitas *cold storage* BUAH dapat mendukung efisiensi dan profitabilitas seiring pertumbuhan penjualan.\n\n**Why wait? InveStar dapat membantu BUAH melalui tiga langkah.**\n\n1. **Exit HSC** – Memetakan skenario diversifikasi kepemilikan dan menilai dampaknya terhadap konsentrasi 10 pemegang saham terbesar.\n2. **Unlock Free Float** – Mengkaji opsi *placement* saham pemegang saham utama kepada investor non-afiliasi untuk membantu menutup selisih menuju 15%.\n3. **Boost Liquidity** – Menajamkan *equity story* BUAH dan menjangkau investor yang memahami bisnis distribusi pangan serta rantai dingin.\n\nDengan memetakan calon investor sejak awal, BUAH dapat menguji minat pasar sebelum menentukan ukuran dan struktur transaksi.\n\nApakah Bapak/Ibu berkenan berdiskusi selama **20–30 menit pada 10 atau 11 Desember 2026**?\n\nTerlampir Company Profile InveStar sebagai bahan pengenalan.\n\nSalam hangat,\n**InveStar**";
 const INVESTAR_EXAMPLE = "Yth. Bapak Santoso Widjojo dan Ibu Shella Octavia,\n\nSetelah pelaksanaan private placement pada Oktober 2026, free float MKNT tercatat 19,95% per akhir bulan. Namun, dalam evaluasi November 2026, BEI dan KSEI masih mencatat konsentrasi kepemilikan MKNT sebesar 99,647%. Dengan free float yang sudah melampaui 15%, fokus berikutnya adalah memperluas sebaran kepemilikan di luar kelompok pemegang saham terbesar.\n\nPada 9M26, laba bersih naik menjadi Rp15,2 miliar dari Rp2,7 miliar pada periode yang sama tahun lalu. Perbaikan ini memberi MKNT bahan untuk berdialog dengan investor tentang pendorong kenaikan laba, dampak penambahan modal terhadap posisi keuangan, dan arah bisnis Perseroan setelah berganti nama menjadi Remitra Global International.\n\nWhy wait? InveStar dapat membantu MKNT melalui tiga langkah:\n1. Exit HSC – Memetakan struktur kepemilikan pasca-placement dan menyimulasikan sebaran saham yang diperlukan untuk turun ke bawah ambang 92,5%.\n2. Unlock Free Float – Mengkaji penempatan saham pemegang saham utama kepada beberapa investor independen dengan mempertimbangkan struktur modal pasca-placement.\n3. Boost Liquidity – Menyiapkan komunikasi investor tentang kinerja dan arah bisnis MKNT, serta memetakan calon investor untuk dijangkau saat perdagangan di pasar reguler kembali dibuka.\n\nDengan memulai pemetaan sekarang, MKNT dapat menyiapkan strategi kepemilikan dan komunikasi investor sambil menunggu keputusan BEI mengenai pembukaan kembali perdagangan.\n\nApakah Bapak dan Ibu berkenan berdiskusi selama 20–30 menit pada 10 atau 11 Desember 2026?\nTerlampir Company Profile InveStar sebagai bahan pengenalan.\n\nSalam hangat,\nInveStar.";
-const investarFields = ['investarText', 'investarTicker', 'investarCompany', 'investarSubject', 'investarReply', 'investarPdf', 'investarCtaMode', 'investarCtaLabel', 'investarCtaUrl', 'investarInstagram', 'investarLinkedin', 'investarWhatsapp'];
+const investarFields = ['investarText', 'investarSummaryMode', 'investarTicker', 'investarCompany', 'investarSubject', 'investarReply', 'investarPdf', 'investarCtaMode', 'investarCtaLabel', 'investarCtaUrl', 'investarInstagram', 'investarLinkedin', 'investarWhatsapp'];
 const investarMode = () => $('emailTemplate').value === 'investar';
 
 const fixedCampaignLinks={"investarCtaUrl": "https://wa.me/6285117557681", "investarWhatsapp": "https://wa.me/6285117557681", "investarInstagram": "https://www.instagram.com/investar.consulting?lqvp=ZDdyOTJ5N3o3bjlr", "investarLinkedin": "https://investarconsulting.com/"};
@@ -1392,7 +1488,7 @@ function openVisualEditor(n){
  const cs=n.ownerDocument.defaultView.getComputedStyle(n);
  if(!n.querySelector('img,table,[data-edit],[data-visual-lock]')&&n.tagName!=='IMG')field('Teks / simbol',n.textContent,v=>commit('text',v));
  for(const [label,k] of [['Ukuran huruf','font-size'],['Padding','padding'],['Ketebalan border','border-width'],['Lebar','width'],['Tinggi','height']])field(label,r.styles?.[k]||cs.getPropertyValue(k),v=>{if(/^(?:\d+(?:\.\d+)?(?:px|%|em|rem)?)(?: +\d+(?:\.\d+)?(?:px|%|em|rem)?){0,3}$/.test(v))commit(k,v.replace(/^\d+$/,'$&px'),true)});
- for(const [label,k] of [['Warna teks','color'],['Background','background-color'],['Warna border','border-color']]){panel.append(el('label',{text:label}));const row=el('div',{class:'row'});for(const c of ['#B91C1C','#15803D','#1D4ED8','#FFFFFF','#000000'])row.append(el('button',{type:'button',text:'●',title:c,style:'color:'+c+';background:'+(c==='#FFFFFF'?'#172333':'#fff'),onclick:()=>commit(k,c,true)}));if(k==='background-color')row.append(el('button',{type:'button',text:'Transparent',title:'Tanpa warna background',style:'background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0 / 12px 12px;color:#172333',onclick:()=>commit(k,'transparent',true)}));panel.append(row);}
+ for(const [label,k] of [['Warna teks','color'],['Background','background-color'],['Warna border','border-color']]){panel.append(el('label',{text:label}));const row=el('div',{class:'row'});for(const c of ['#B91C1C','#15803D','#1D4ED8','#FFFFFF'])row.append(el('button',{type:'button',text:'●',title:c,style:'color:'+c+';background:'+(c==='#FFFFFF'?'#172333':'#fff'),onclick:()=>commit(k,c,true)}));if(k==='background-color')row.append(el('button',{type:'button',text:'Transparent',title:'Tanpa warna background',style:'background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 0 0 / 12px 12px;color:#172333',onclick:()=>commit(k,'transparent',true)}));panel.append(row);}
  for(const [label,k,v] of [['Bold','font-weight','bold'],['Italic','font-style','italic'],['Underline','text-decoration','underline']])panel.append(el('button',{type:'button',text:label,onclick:()=>commit(k,r.styles?.[k]===v?'normal':v,true)}));
  if(n.tagName==='A'&&!Object.values(fixedCampaignLinks).includes(n.getAttribute('href')))field('Tautan',n.getAttribute('href'),v=>{if(/^(https?:\/\/|mailto:|tel:)/i.test(v))commit('href',v)});
  if(n.tagName==='IMG')field('URL ikon / gambar',n.getAttribute('src'),v=>{if(/^https:\/\//i.test(v))commit('src',v)});
@@ -1508,7 +1604,7 @@ function formatToolbar(area, highlightOnly=false){
  let r=manualFormats.find(x=>x.text===text);if(key==='reset'){manualFormats=manualFormats.filter(x=>x.text!==text);}else if(key==='clearHighlight'){if(r){delete r.highlight;if(Object.keys(r).length===1)manualFormats=manualFormats.filter(x=>x!==r);}}else{if(!r){r={text};manualFormats.push(r);}r[key]=value===undefined?!r[key]:value;}saveManual();msg.textContent='Format diperbarui: '+text.slice(0,55);area.focus();area.setSelectionRange(...range);};
  const btn=(label,key)=>{const b=el('button',{type:'button',text:label,title:key,onclick:()=>key==='applyHighlight'?apply('highlight',wrap.querySelector('input[aria-label="Stabilo"]').value):apply(key)});b.addEventListener('pointerdown',e=>{capture();e.preventDefault();});return b;};
  const color=(label,key,initial)=>{const input=el('input',{type:'color',value:initial,'aria-label':label,title:label});input.addEventListener('pointerdown',capture);input.addEventListener('change',()=>apply(key,input.value));return el('label',{class:'manual-color'},[document.createTextNode(label),input]);};
- if(!highlightOnly)wrap.append(btn('B','bold'),btn('I','italic'),btn('U','underline'));wrap.append(...['#B91C1C','#15803D','#1D4ED8','#FFFFFF','#000000'].map((hex,i)=>{const b=el('button',{type:'button',text:['Merah','Hijau','Biru','Putih','Hitam'][i],style:'color:'+hex+';font-weight:700;'+(hex==='#FFFFFF'?'background:#172333;':'background:#FFFFFF;'),onclick:()=>apply('color',hex)});b.addEventListener('pointerdown',e=>{capture();e.preventDefault()});return b;}));
+ if(!highlightOnly)wrap.append(btn('B','bold'),btn('I','italic'),btn('U','underline'));wrap.append(...['#B91C1C','#15803D','#1D4ED8','#FFFFFF'].map((hex,i)=>{const b=el('button',{type:'button',text:['Merah','Hijau','Biru','Putih'][i],style:'color:'+hex+';font-weight:700;'+(hex==='#FFFFFF'?'background:#172333;':'background:#FFFFFF;'),onclick:()=>apply('color',hex)});b.addEventListener('pointerdown',e=>{capture();e.preventDefault()});return b;}));
  wrap.append(color('Stabilo','highlight','#1D4ED8'),btn('Pakai stabilo','applyHighlight'),btn('Hapus stabilo','clearHighlight'));wrap.append(btn('Reset otomatis','reset'));wrap.append(msg);return wrap;
 }
 function refreshSharedBlocks(){
@@ -1556,7 +1652,7 @@ function initInvestar() {
   let saved = {};
   try { saved = JSON.parse(LS.get('investarDraft')) || {}; } catch {}
   for (const id of investarFields) {
-    $(id).value = id === 'investarCtaMode' ? 'show' : (fixedCampaignLinks[id] ?? saved[id] ?? (id === 'investarText' ? INVESTAR_MKNT : ''));
+    $(id).value = id === 'investarCtaMode' ? 'show' : (fixedCampaignLinks[id] ?? saved[id] ?? (id === 'investarText' ? INVESTAR_MKNT : id === 'investarSummaryMode' ? 'compact' : ''));
     if(fixedCampaignLinks[id]) $(id).readOnly=true;
     $(id).addEventListener('input', () => {
       saveInvestarDraft();
@@ -1789,7 +1885,7 @@ function downloadDeliveryEML(){
  for(const n of doc.querySelectorAll('img[src],[background],[style*="data:image/"]')){for(const k of ['src','background']){const v=n.getAttribute(k);if(v?.startsWith('data:image/'))n.setAttribute(k,cid(v));}const st=n.getAttribute('style');if(st)n.setAttribute('style',st.replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi,cid));}
  const rel='investar-related-2026',alt='investar-alternative-2026',nl='\r\n';
  const part=(type,text)=>'Content-Type: '+type+'; charset=UTF-8'+nl+'Content-Transfer-Encoding: base64'+nl+nl+wrap(text)+nl;
- let eml='Subject: =?UTF-8?B?'+enc(subject.replace(/[\r\n]/g,' '))+'?='+nl+'MIME-Version: 1.0'+nl+'X-Unsent: 1'+nl+'Content-Type: multipart/related; boundary="'+rel+'"'+nl+nl+'--'+rel+nl+'Content-Type: multipart/alternative; boundary="'+alt+'"'+nl+nl+'--'+alt+nl+part('text/plain',investarMode()?stripCampaignSignoff($('investarText').value):(window.blockBuilderPlainText?.()||doc.body.textContent))+'--'+alt+nl+part('text/html','<!doctype html>'+doc.documentElement.outerHTML)+'--'+alt+'--'+nl;
+ let eml='Subject: =?UTF-8?B?'+enc(subject.replace(/[\r\n]/g,' '))+'?='+nl+'MIME-Version: 1.0'+nl+'X-Unsent: 1'+nl+'Content-Type: multipart/related; boundary="'+rel+'"'+nl+nl+'--'+rel+nl+'Content-Type: multipart/alternative; boundary="'+alt+'"'+nl+nl+'--'+alt+nl+part('text/plain',investarMode()?(window.campaignPlainText?.()||stripCampaignSignoff($('investarText').value)):(window.blockBuilderPlainText?.()||doc.body.textContent))+'--'+alt+nl+part('text/html','<!doctype html>'+doc.documentElement.outerHTML)+'--'+alt+'--'+nl;
  for(const v of assets.values())eml+='--'+rel+nl+'Content-Type: '+v.type+nl+'Content-ID: <'+v.id+'>'+nl+'Content-Disposition: inline'+nl+'Content-Transfer-Encoding: base64'+nl+nl+wrap64(v.data)+nl;
  eml+='--'+rel+'--'+nl;const a=el('a',{href:URL.createObjectURL(new Blob([eml],{type:'message/rfc822'})),download:'InveStar-campaign.eml'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -1798,7 +1894,7 @@ const emailSubject=()=>investarEmail().subject;
 async function copyHtml(){
   const html = clean();
   const parsed = new DOMParser().parseFromString(html, 'text/html');
-  const plain = investarMode() ? stripCampaignSignoff($('investarText').value) : parsed.body.textContent;
+  const plain = investarMode() ? (window.campaignPlainText?.()||stripCampaignSignoff($('investarText').value)) : parsed.body.textContent;
   try {
     await navigator.clipboard.write([new ClipboardItem({
       'text/html': new Blob([html], {type:'text/html'}),
@@ -2541,7 +2637,7 @@ body:not(.shared-block-mode) #premiumJumpBlocks{display:none}
  j1.setAttribute('aria-current','location');jumps.append(j1,j2,j3,j4);
  const editorHead=group('premium-editor-head',[group('premium-editor-headerline',[sourceLabel,sampleBuah,sample,$('loadMknt')]),jumps]);
  const counter=make('div','premium-editor-meta');counter.id='premiumWordCount';
- const contents=group('premium-editor-content',[text,counter,$('studioHighlight'),detail,social,$('visualEditor'),$('sharedBlocks')]);
+ const contents=group('premium-editor-content',[text,counter,$('investarSummaryControl'),$('studioHighlight'),detail,social,$('visualEditor'),$('sharedBlocks')]);
  editor.replaceChildren(editorHead,contents);
  function updateCount(){const words=text.value.trim().split(/\s+/).filter(Boolean).length;counter.textContent=words.toLocaleString('id-ID')+' kata · '+text.value.length.toLocaleString('id-ID')+' karakter';}
  editor.addEventListener('input',updateCount);document.addEventListener('click',()=>setTimeout(updateCount,30));document.addEventListener('keyup',()=>setTimeout(updateCount,30));updateCount();
@@ -2685,7 +2781,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
   columns:{name:'2 Kolom',glyph:'▥',data:{left:'Teks kolom pertama.',right:'Teks kolom kedua.',font:14,padding:18}},
   imageText:{name:'Gambar + teks',glyph:'◧',data:{src:'',alt:'Gambar',url:'',text:'Tulis deskripsi gambar.',font:15,padding:18}},
   social:{name:'Media sosial',glyph:'◎',data:{instagram:'',linkedin:'',whatsapp:'',align:'center',font:13,padding:18,bold:true,underline:true}},
-  footer:{name:'Footer',glyph:'▔',data:{text:'',font:12,color:'#000000',padding:20}}
+  footer:{name:'Footer',glyph:'▔',data:{text:'',font:12,color:'#FFFFFF',padding:20}}
  };
  // Exact color stops and positioning from the InveStar homepage hero.
  const BRAND_BG={page:'#E5EAE6',paper:'#182742',outerStart:'#F2F5F3',outerEnd:'#DCE5E8',hero:'radial-gradient(120% 125% at 74% 38%,#163F74 0%,#0E3160 42%,#0A2550 72%,#081D40 100%)',linear:'linear-gradient(115deg,#081D40 0%,#0A2550 30%,#0E3160 60%,#163F74 100%)'};
@@ -2700,9 +2796,9 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
  const urlSafe=(v,image=false)=>{const s=String(v||'').trim();if(image&&/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(s))return s;if(image)return /^https:\/\/[^\s<>"']+$/i.test(s)?s:'';return /^(https?:\/\/|mailto:|tel:)[^\s<>"']+$/i.test(s)?s:''};
  const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
  const INK={blue:'#1D4ED8',red:'#B91C1C',green:'#15803D',black:'#000000',white:'#FFFFFF'};
- const ink=(v,fallback=INK.black)=>Object.values(INK).includes(String(v||'').toUpperCase())?String(v).toUpperCase():fallback;
+ const ink=(v,fallback=INK.white)=>{const c=String(v||'').toUpperCase();return c===INK.black?INK.white:Object.values(INK).includes(c)?c:fallback===INK.black?INK.white:fallback;};
  const ON_DARK={blue:'#93C5FD',red:'#FFA3A3',green:'#86EBAA',black:'#FFFFFF',white:'#FFFFFF'};
- const shade=(v,dark=true)=>{const c=ink(v);const key=Object.keys(INK).find(k=>INK[k]===c)||'black';return dark?ON_DARK[key]:c};
+ const shade=(v,dark=true)=>{const c=ink(v);const key=Object.keys(INK).find(k=>INK[k]===c)||'black';return dark?ON_DARK[key]:(key==='black'||key==='white'?INK.blue:c)};
 
  const UP_WORDS='naik|meningkat|tumbuh|menguat|melonjak|membaik|kenaikan|pertumbuhan|peningkatan|rose|increased?|grew|growth|gained?|up|improved?|rising|higher';
  const DOWN_WORDS='turun|menurun|melemah|merosot|anjlok|terkoreksi|penurunan|kontraksi|fell|declined?|decreased?|dropped?|down|contracted|falling|lower';
@@ -2779,13 +2875,13 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
    if(mode==='banner'){fmt.color=INK.white;delete fmt.highlight}
    if(mode==='button'){fmt.color=INK.white;delete fmt.highlight}
    // Optional manual highlighting is limited to the same five-color palette.
-   if(fmt.highlight){fmt.highlight=ink(fmt.highlight,INK.blue);fmt.color=fmt.highlight===INK.white?INK.black:INK.white;}
+   if(fmt.highlight){fmt.highlight=ink(fmt.highlight,INK.blue);fmt.color=fmt.highlight===INK.white?INK.blue:INK.white;}
    let css='';if(fmt.color)css+='color:'+(fmt.highlight?ink(fmt.color):shade(fmt.color,mode!==true&&mode!=='light'))+';';if(fmt.bold!==undefined)css+='font-weight:'+(fmt.bold?'bold':'normal')+';';if(fmt.italic!==undefined)css+='font-style:'+(fmt.italic?'italic':'normal')+';';if(fmt.underline)css+='text-decoration:underline;';if(fmt.highlight)css+='background-color:'+fmt.highlight+';';
    if(pieces.length&&pieces.at(-1).css===css)pieces.at(-1).text+=value.slice(start,end);else pieces.push({css,text:value.slice(start,end)});
   }
   return pieces.map(x=>x.css?'<span style="'+x.css+'">'+e(x.text)+'</span>':e(x.text)).join('').replace(/\r?\n/g,'<br>');
  };
- function newBlock(type,info={}){return {id:uid(),type,align:'left',font:15,color:'#000000',background:'',padding:16,bold:false,italic:false,underline:false,textFormats:{},...defs[type].data,...info};}
+ function newBlock(type,info={}){return {id:uid(),type,align:'left',font:15,color:'#FFFFFF',background:'',padding:16,bold:false,italic:false,underline:false,textFormats:{},...defs[type].data,...info};}
  function sanitizeState(raw){
   const s=defaults();if(!raw||!Array.isArray(raw.blocks))return null;
   s.subject=txt(raw.subject).slice(0,180);s.page=BRAND_BG.page;s.paper=BRAND_BG.paper;s.width=clamp(raw.width,460,720,640);s.fontFamily=['Arial','Georgia','Verdana','Tahoma'].includes(raw.fontFamily)?raw.fontFamily:'Arial';
@@ -2893,7 +2989,16 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
   }
   if(!meetingAdded&&ctaMode&&raw.trim())s.blocks.push(newBlock('button',{text:ctaLabel,url:campaignCtaUrl(s.subject,'IDX: '+ticker+'\n'+raw)}));
   const pdf=urlSafe($id('investarPdf').value);if(pdf&&!profileAdded)s.blocks.push(newBlock('profile',{text:'Buka dokumen PDF',url:pdf}));
-  s.blocks.push(newBlock('brandFooter',footer));return s;
+  s.blocks.push(newBlock('brandFooter',footer));
+  if($id('investarSummaryMode')?.value!=='full'){
+   for(const block of s.blocks){
+    const fields=block.type==='insight'||block.type==='text'?['text']:block.type==='advisory'?['text1','text2','text3']:[];
+    for(const field of fields){const before=block[field],after=compactCampaignCopy(before,block.type);
+     if(before!==after){block._original||={};block._original[field]=before;block[field]=after;}
+    }
+   }
+  }
+  return s;
  }
  const originalEmail=investarEmail,originalPreview=preview,originalRefresh=refreshSharedBlocks,originalRestore=sharedRestore,originalButtons=sharedButtons;
  let state=null,selected=null,history=[],cursor=-1,selectionView='content',libraryView='blocks',drag=null,renderTimer=0,saveTimer=0,scrollSelected=false;
@@ -2912,7 +3017,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
  function duplicate(id){const k=state.blocks.findIndex(b=>b.id===id);if(k<0||state.blocks.length>=MAX_BLOCKS)return;const b={...state.blocks[k],textFormats:JSON.parse(JSON.stringify(state.blocks[k].textFormats||{})),id:uid()};state.blocks.splice(k+1,0,b);selected=b.id;scrollSelected=true;commit()}
  function remove(id){const k=state.blocks.findIndex(b=>b.id===id);if(k<0)return;state.blocks.splice(k,1);selected=state.blocks[Math.min(k,state.blocks.length-1)]?.id||null;commit()}
  const referenceTypes=new Set(['brandHeader','greeting','snapshot','insight','advisory','meeting','profile','brandFooter']);
- const colors={navy:'#182742',panel:'#123462',headerPanel:'#123462',greeting:'#15335C',blue:'#93C5FD',lightBlue:'#A7C4E9',line:'#53657A',track:'#53657A',red:'#FFA3A3',card:'#F2F6F4',green:'#D0AD69',titleBlue:INK.blue,cta:'#245BA0'};
+ const colors={navy:'#182742',panel:'#123462',headerPanel:'#123462',greeting:'#15335C',blue:'#93C5FD',lightBlue:'#A7C4E9',line:'#53657A',track:'#53657A',red:'#FFA3A3',card:'#F2F6F4',green:'#86EBAA',titleBlue:INK.blue,cta:'#245BA0'};
  const logoSource=()=>INVESTAR.header.match(/<img[^>]*src="([^"]+)"/i)?.[1]||'';
  const logoHtml=(kind='header')=>'<img class="bb-'+kind+'-logo" src="'+e(logoSource())+'" width="105" alt="InveStar" style="width:105px;max-width:100%;height:auto;display:block;border:0;">';
  const refTable=(inner,extra='')=>'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '+extra+'>'+inner+'</table>';
@@ -2938,7 +3043,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
    }
    case 'greeting':
     outer='background-color:'+bg+';color:#FFFFFF;padding:'+p+'px 18px 0;font-family:Arial,Helvetica,sans-serif;';
-    inner=refTable('<tr><td bgcolor="'+C.greeting+'" style="background-color:'+C.greeting+';border:1px solid '+C.line+';border-radius:6px;padding:10px 13px 12px;"><div style="font-size:13px;line-height:1.45;color:#C9D6EA;margin:0 0 5px;">'+e(b.label)+'</div><div'+refEdit('text',preview)+' style="font-size:'+font+'px;line-height:1.45;font-weight:normal;color:'+fg+';">'+blockRich(b,'text')+'</div></td></tr>')+refTable('<tr><td style="border-top:1px solid '+C.line+';font-size:0;line-height:0">&nbsp;</td></tr>','style="margin-top:12px;"');
+    inner=refTable('<tr><td bgcolor="'+C.greeting+'" style="background-color:'+C.greeting+';border:1px solid '+C.line+';border-radius:6px;padding:10px 13px 12px;"><div style="font-size:13px;line-height:1.45;color:#FFFFFF;margin:0 0 5px;">'+e(b.label)+'</div><div'+refEdit('text',preview)+' style="font-size:'+font+'px;line-height:1.45;font-weight:normal;color:'+fg+';">'+blockRich(b,'text')+'</div></td></tr>')+refTable('<tr><td style="border-top:1px solid '+C.line+';font-size:0;line-height:0">&nbsp;</td></tr>','style="margin-top:12px;"');
     break;
    case 'snapshot':{
     outer='background-color:'+bg+';color:#FFFFFF;padding:20px '+p+'px 42px;border-bottom:2px solid '+C.lightBlue+';font-family:Arial,Helvetica,sans-serif;';
@@ -2971,18 +3076,19 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
    }
    case 'profile':{
     outer='background-color:'+bg+';font-family:Arial,Helvetica,sans-serif;color:'+fg+';padding:0 '+p+'px 30px;';
-    const link=urlSafe(b.url);
-    const badge=(link?'<a class="bb-pdf-link" href="'+e(link)+'" style="display:block;padding:14px 0;color:#FFFFFF;text-decoration:none;font-size:10px;font-weight:bold;">PDF</a>':'<span class="bb-pdf-link" style="display:block;padding:14px 0;color:#FFFFFF;font-size:10px;font-weight:bold;">PDF</span>');
-    inner=refTable('<tr><td class="bb-pdf-rail" width="54" valign="middle" style="width:54px;padding:16px 12px 16px 0;"><table class="bb-pdf-icon" role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="bb-pdf-face" align="center" valign="middle" width="36" height="46" bgcolor="'+C.panel+'" style="background-color:'+C.panel+';color:#FFFFFF;line-height:1.2;width:36px;height:46px;border-radius:6px;border:1px solid '+C.lightBlue+';">'+badge+'</td></tr></table></td><td class="bb-profile-details" valign="middle" style="padding:14px 0;"><div class="bb-profile-label" style="font-size:10px;letter-spacing:1.5px;color:'+C.blue+';font-weight:bold;margin:0 0 8px;">'+e(b.label)+'</div><div class="bb-profile-copy"'+refEdit('text',preview)+' style="font-size:14px;color:#93C5FD;line-height:1.55;">'+blockRich(b,'text')+'</div></td></tr>','class="bb-profile-table" style="border-top:1px solid '+C.line+';border-bottom:1px solid '+C.line+';"');
+    const website='https://investarconsulting.com/',documentLink=urlSafe(b.url);
+    const badge='<a class="bb-pdf-link" href="'+e(website)+'" target="_blank" rel="noopener noreferrer" title="Buka website InveStar" style="display:block;width:100%;padding:14px 0;color:#FFFFFF;line-height:1.2;text-decoration:none;font-size:10px;font-weight:bold;text-align:center;">PDF</a>';
+    const copy=blockRich(b,'text'),profileText=documentLink&&documentLink!==website?'<a href="'+e(documentLink)+'" style="color:#93C5FD;text-decoration:none;">'+copy+'</a>':copy;
+    inner=refTable('<tr><td class="bb-pdf-rail" width="54" valign="middle" style="width:54px;padding:14px 12px 14px 0;vertical-align:middle;"><table class="bb-pdf-icon" role="presentation" cellpadding="0" cellspacing="0" border="0" width="36"><tr><td class="bb-pdf-face" align="center" valign="middle" width="36" height="46" bgcolor="'+C.panel+'" style="background-color:'+C.panel+';color:#FFFFFF;line-height:1.2;width:36px;height:46px;border-radius:6px;border:1px solid '+C.lightBlue+';">'+badge+'</td></tr></table></td><td class="bb-profile-details" valign="middle" style="padding:12px 0;vertical-align:middle;"><div class="bb-profile-label" style="font-size:10px;line-height:1.35;letter-spacing:1.5px;color:'+C.blue+';font-weight:bold;margin:0 0 6px;">'+e(b.label)+'</div><div class="bb-profile-copy"'+refEdit('text',preview)+' style="font-size:14px;color:#93C5FD;line-height:1.55;">'+profileText+'</div></td></tr>','class="bb-profile-table" style="border-top:1px solid '+C.line+';border-bottom:1px solid '+C.line+';table-layout:fixed;"');
     break;
    }
    case 'brandFooter':{
     outer='background-color:'+bg+';font-family:Arial,Helvetica,sans-serif;color:#FFFFFF;height:260px;box-sizing:border-box;vertical-align:middle;padding:38px '+p+'px 36px;border-top:3px solid '+C.lightBlue+';';
-    const socials=[['Instagram',b.instagram],['LinkedIn',b.linkedin],['WhatsApp',b.whatsapp]].filter(x=>urlSafe(x[1])).map(x=>'<a class="bb-footer-social-link" href="'+e(urlSafe(x[1]))+'" style="color:#93C5FD;font-size:10px;text-decoration:none;white-space:nowrap;">'+x[0]+'</a>').join('&nbsp;|&nbsp;');
+    const socials=[['Instagram',b.instagram],['LinkedIn',b.linkedin],['WhatsApp',b.whatsapp]].filter(x=>urlSafe(x[1])).map(x=>'<a class="bb-footer-social-link" href="'+e(urlSafe(x[1]))+'" style="color:#93C5FD;font-size:11px;line-height:1.5;text-decoration:none;white-space:nowrap;">'+x[0]+'</a>').join('&nbsp;|&nbsp;');
     const site=urlSafe(b.website)||'https://investarconsulting.com/';
     inner=
-      refTable('<tr><td class="bb-footer-brand" width="43%" valign="middle" style="width:43%;">'+logoHtml('footer')+'</td><td class="bb-footer-socials" width="57%" align="right" valign="bottom" style="width:57%;font-size:10px;color:#FFFFFF;">'+socials+'</td></tr><tr><td class="bb-footer-tagline" colspan="2" style="font-size:12px;line-height:1.5;padding:22px 0 28px;color:#93C5FD;">Your End-to-End Capital Market Advisory</td></tr>')+
-      refTable('<tr><td class="bb-footer-service" width="57%" style="width:57%;padding-top:16px;font-size:12px;color:#93C5FD;">Capital Market &amp; Investor Relations</td><td class="bb-footer-domain" width="43%" align="right" style="width:43%;padding-top:16px;font-size:12px;"><a href="'+e(site)+'" style="font-weight:bold;text-decoration:none;color:#93C5FD;">'+e(site.replace(/^https?:\/\//i,'').replace(/\/$/,''))+'<span class="bb-site-arrow"> ↗</span></a></td></tr>','class="bb-footer-rule" style="border-top:1px solid '+C.lightBlue+';"');
+      refTable('<tr><td class="bb-footer-brand" width="59%" valign="top" style="width:59%;vertical-align:top;">'+logoHtml('footer')+'<div class="bb-footer-tagline" style="font-size:12px;line-height:1.5;padding:17px 0 0;color:#93C5FD;">Your End-to-End Capital Market Advisory</div></td><td class="bb-footer-socials" width="41%" align="right" valign="middle" style="width:41%;font-size:11px;line-height:1.5;color:#93C5FD;vertical-align:middle;">'+socials+'</td></tr>','style="margin-bottom:25px;"')+
+      refTable('<tr><td class="bb-footer-service" width="57%" style="width:57%;padding-top:16px;font-size:12px;line-height:1.5;color:#93C5FD;">Capital Market &amp; Investor Relations</td><td class="bb-footer-domain" width="43%" align="right" style="width:43%;padding-top:16px;font-size:12px;line-height:1.5;color:#93C5FD;"><a href="'+e(site)+'" style="font-weight:bold;text-decoration:none;color:#93C5FD;">'+e(site.replace(/^https?:\/\//i,'').replace(/\/$/,''))+'<span class="bb-site-arrow"> ↗</span></a></td></tr>','class="bb-footer-rule" style="border-top:1px solid '+C.lightBlue+';"');
     break;
    }
   }
@@ -2995,7 +3101,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
   const font=clamp(b.font,10,48,15),pad=clamp(b.padding,0,64,16),fg=shade(b.color),fill=sectionFill(b,design),bg=fill.fallback,al=align(b.align),family=design.fontFamily;
   const base='font-family:'+family+',Arial,sans-serif;font-size:'+font+'px;line-height:1.6;color:'+fg+';text-align:'+al+';font-weight:'+(b.bold?'bold':'normal')+';font-style:'+(b.italic?'italic':'normal')+';text-decoration:'+(b.underline?'underline':'none')+';overflow-wrap:anywhere;';
   let inner='';const editAttr=k=>preview?' data-bb-edit="'+k+'"':'';
-  function image(){const src=urlSafe(b.src,true),alt=e(b.alt||'Gambar'),w=clamp(b.width||100,20,100,100);if(!src)return preview?'<div style="background:#F5F7F6;border:1px dashed #63778D;padding:32px 10px;text-align:center;color:#000000;border-radius:7px;font:13px Arial">Tambahkan gambar dari pengaturan blok</div>':'';const link=urlSafe(b.url);const img='<img src="'+e(src)+'" alt="'+alt+'" width="'+Math.round((design.width-2*pad)*w/100*(b.type==='imageText'?.44:1))+'" style="display:block;border:0;width:'+w+'%;max-width:100%;height:auto;margin:0 '+(al==='center'?'auto':al==='right'?'0 0 auto':'auto 0 0')+';">';return link?'<a href="'+e(link)+'" target="_blank" style="display:block;text-decoration:none">'+img+'</a>':img}
+  function image(){const src=urlSafe(b.src,true),alt=e(b.alt||'Gambar'),w=clamp(b.width||100,20,100,100);if(!src)return preview?'<div style="background:#F5F7F6;border:1px dashed #63778D;padding:32px 10px;text-align:center;color:#1D4ED8;border-radius:7px;font:13px Arial">Tambahkan gambar dari pengaturan blok</div>':'';const link=urlSafe(b.url);const img='<img src="'+e(src)+'" alt="'+alt+'" width="'+Math.round((design.width-2*pad)*w/100*(b.type==='imageText'?.44:1))+'" style="display:block;border:0;width:'+w+'%;max-width:100%;height:auto;margin:0 '+(al==='center'?'auto':al==='right'?'0 0 auto':'auto 0 0')+';">';return link?'<a href="'+e(link)+'" target="_blank" style="display:block;text-decoration:none">'+img+'</a>':img}
   switch(b.type){
    case 'heading':inner='<h2'+editAttr('text')+' style="margin:0;'+base+'">'+blockRich(b,'text')+'</h2>';break;
    case 'text':case 'footer':inner='<div'+editAttr('text')+' style="'+base+'">'+(b.type==='footer'?rich(stripCampaignSignoff(b.text),'body',b.textFormats?.text||[]):blockRich(b,'text'))+'</div>';break;
@@ -3022,7 +3128,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
  [data-bb-drop] td{height:2px;line-height:2px;font-size:0;background:transparent;position:relative;padding:0}
  [data-bb-drop].bb-drag-over td{height:24px;background:#F8DDD5;outline:2px dashed #E5322D;outline-offset:-2px}
  [data-bb-drop].bb-drag-over td::after{content:"Lepaskan di sini";display:block;text-align:center;font:11px/24px Arial;color:#B91C1C}
- [data-bb-drop].bb-empty td{min-height:120px;height:120px;background:#F4EEE3;border:2px dashed #D3B99B;font:14px Arial;line-height:1.5;color:#000000;text-align:center;padding:20px}
+ [data-bb-drop].bb-empty td{min-height:120px;height:120px;background:#F4EEE3;border:2px dashed #D3B99B;font:14px Arial;line-height:1.5;color:#1D4ED8;text-align:center;padding:20px}
  [data-bb-id]:focus-visible>td{outline:2px solid #E5322D}
  </style>`;
  function dropRow(i,empty=false){return '<tr data-bb-drop="'+i+'" class="'+(empty?'bb-empty':'')+'"><td>'+(empty?'Seret blok ke sini atau klik blok dari pustaka.':'&nbsp;')+'</td></tr>'}
@@ -3031,7 +3137,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
   design.blocks.forEach((b,i)=>{if(isPreview&&!studioPreview)rows+=dropRow(i);rows+=renderBlock(b,isPreview,design)});
   if(isPreview&&!studioPreview)rows+=dropRow(design.blocks.length,design.blocks.length===0);
   const s=design, page=BRAND_BG.page,paper=BRAND_BG.paper,w=clamp(s.width,460,720,640);
-  const css='<style>:root{color-scheme:light only;supported-color-schemes:light}body{margin:0;padding:0;-webkit-text-size-adjust:100%}table{border-collapse:collapse}img{max-width:100%;height:auto}@media only screen and (max-width:520px){.bb-mail{width:100%!important}.bb-col{display:block!important;width:100%!important;padding:0!important;box-sizing:border-box}.bb-col+.bb-col{padding-top:14px!important}.bb-wrap{padding:0!important}.bb-kpi{display:block!important;width:auto!important;padding:12px 10px!important;box-sizing:border-box}.bb-kpi div:first-child{font-size:14px!important}.bb-kpi div:last-child{font-size:30px!important}.bb-mobile-greeting{padding:12px 14px 0!important}.bb-mobile-snapshot{padding:12px 14px 27px!important}.bb-mobile-insight{padding:12px 14px 2px!important}.bb-mobile-advisory{padding:20px 14px 0!important}.bb-mobile-meeting{padding:18px 14px 18px!important}.bb-mobile-header{background-image:none!important}.bb-date{padding:8px 3px!important}.bb-date div:nth-child(2){font-size:23px!important}.bb-mobile-header{padding:22px 14px 18px!important;}.bb-header-brand{width:40%!important;padding:0!important;text-align:left!important}.bb-header-logo{width:100px!important;max-width:100%!important;height:auto!important}.bb-header-badge{width:60%!important;padding:0!important;text-align:right!important;line-height:1.3!important}.bb-header-ticker{font-size:14px!important;white-space:nowrap!important}.bb-header-metric{font-size:14px!important;font-weight:bold!important;white-space:nowrap!important}.bb-header-caption{font-size:11px!important;line-height:1.4!important;margin-top:3px!important}.bb-header-tagline{padding-top:10px!important;font-size:11.5px!important;line-height:1.65!important;letter-spacing:1px!important;}.bb-brand-name,.bb-brand-tagline{display:block!important;font-size:11.5px!important;line-height:1.65!important}.bb-brand-name{margin-bottom:4px!important}.bb-brand-separator{display:none!important}.bb-mobile-profile{padding:4px 14px 8px!important}.bb-pdf-rail{width:52px!important;padding:11px 13px 11px 0!important;vertical-align:middle!important}.bb-pdf-icon{width:40px!important;max-width:40px!important}.bb-pdf-face{width:40px!important;height:51px!important;border-radius:7px!important;vertical-align:middle!important}.bb-pdf-link{font-size:12px!important;line-height:1.25!important;padding:16px 0!important;font-weight:bold!important}.bb-profile-details{padding:11px 0!important;vertical-align:middle!important}.bb-profile-label{font-size:11px!important;line-height:1.35!important;letter-spacing:1.05px!important;margin:0 0 5px!important;font-weight:bold!important}.bb-profile-copy{font-size:14px!important;line-height:1.45!important;}.bb-mobile-footer{height:320px!important;box-sizing:border-box!important;padding:60px 16px 58px!important;vertical-align:middle!important;}.bb-footer-brand{width:40%!important}.bb-footer-logo{width:116px!important;max-width:100%!important;height:auto!important}.bb-footer-socials{width:60%!important;font-size:10.5px!important;line-height:1.35!important;vertical-align:bottom!important;padding:0 0 2px!important}.bb-footer-social-link{font-size:10.5px!important;line-height:1.35!important;white-space:nowrap!important;text-decoration:none!important}.bb-footer-tagline{font-size:13px!important;line-height:1.4!important;padding:34px 0 42px!important}.bb-footer-service{font-size:9.5px!important;line-height:1.4!important;padding-top:26px!important;vertical-align:top!important}.bb-footer-domain,.bb-footer-domain a{font-size:9.5px!important;line-height:1.4!important;vertical-align:top!important}.bb-footer-domain{padding-top:26px!important}.bb-site-arrow{display:none!important}}@media only screen and (max-width:350px){.bb-mobile-header{padding:19px 12px 16px!important}.bb-header-logo{width:89px!important}.bb-header-ticker,.bb-header-metric{font-size:12.5px!important}.bb-header-caption{font-size:10px!important}.bb-header-tagline,.bb-brand-name,.bb-brand-tagline{font-size:10.5px!important;letter-spacing:.7px!important}.bb-mobile-footer{height:300px!important;padding:52px 12px 50px!important}.bb-footer-logo{width:98px!important}.bb-footer-social-link,.bb-footer-socials{font-size:9.5px!important}.bb-footer-tagline{font-size:12px!important}.bb-footer-service,.bb-footer-domain,.bb-footer-domain a{font-size:9px!important}.bb-mobile-profile{padding-left:12px!important;padding-right:12px!important}.bb-profile-copy{font-size:13px!important}}</style>';
+  const css='<style>:root{color-scheme:light only;supported-color-schemes:light}body{margin:0;padding:0;-webkit-text-size-adjust:100%}table{border-collapse:collapse}img{max-width:100%;height:auto}@media only screen and (max-width:520px){.bb-mail{width:100%!important}.bb-col{display:block!important;width:100%!important;padding:0!important;box-sizing:border-box}.bb-col+.bb-col{padding-top:14px!important}.bb-wrap{padding:0!important}.bb-kpi{display:block!important;width:auto!important;padding:12px 10px!important;box-sizing:border-box}.bb-kpi div:first-child{font-size:14px!important}.bb-kpi div:last-child{font-size:30px!important}.bb-mobile-greeting{padding:12px 14px 0!important}.bb-mobile-snapshot{padding:12px 14px 27px!important}.bb-mobile-insight{padding:12px 14px 2px!important}.bb-mobile-advisory{padding:20px 14px 0!important}.bb-mobile-meeting{padding:18px 14px 18px!important}.bb-mobile-header{background-image:none!important}.bb-date{padding:8px 3px!important}.bb-date div:nth-child(2){font-size:23px!important}.bb-mobile-header{padding:22px 14px 18px!important;}.bb-header-brand{width:40%!important;padding:0!important;text-align:left!important}.bb-header-logo{width:100px!important;max-width:100%!important;height:auto!important}.bb-header-badge{width:60%!important;padding:0!important;text-align:right!important;line-height:1.3!important}.bb-header-ticker{font-size:14px!important;white-space:nowrap!important}.bb-header-metric{font-size:14px!important;font-weight:bold!important;white-space:nowrap!important}.bb-header-caption{font-size:11px!important;line-height:1.4!important;margin-top:3px!important}.bb-header-tagline{padding-top:10px!important;font-size:11.5px!important;line-height:1.65!important;letter-spacing:1px!important;}.bb-brand-name,.bb-brand-tagline{display:block!important;font-size:11.5px!important;line-height:1.65!important}.bb-brand-name{margin-bottom:4px!important}.bb-brand-separator{display:none!important}.bb-mobile-profile{padding:2px 14px 9px!important;}.bb-pdf-rail{width:52px!important;padding:11px 13px 11px 0!important;vertical-align:middle!important;}.bb-pdf-icon{width:40px!important;max-width:40px!important}.bb-pdf-face{width:40px!important;height:51px!important;border-radius:7px!important;vertical-align:middle!important}.bb-pdf-link{font-size:12px!important;line-height:1.25!important;padding:16px 0!important;font-weight:bold!important}.bb-profile-details{padding:10px 0!important;vertical-align:middle!important;}.bb-profile-label{font-size:11px!important;line-height:1.35!important;letter-spacing:1.05px!important;margin:0 0 5px!important;font-weight:bold!important}.bb-profile-copy{font-size:14px!important;line-height:1.45!important;}.bb-mobile-footer{height:300px!important;box-sizing:border-box!important;padding:26px 18px 26px!important;vertical-align:middle!important;}.bb-footer-brand{display:block!important;width:100%!important;text-align:left!important;}.bb-footer-logo{width:116px!important;max-width:100%!important;height:auto!important;}.bb-footer-socials{display:block!important;width:100%!important;text-align:left!important;font-size:13px!important;line-height:1.6!important;padding:18px 0 0!important;}.bb-footer-social-link{font-size:13px!important;line-height:1.6!important;white-space:nowrap!important;text-decoration:none!important;}.bb-footer-tagline{font-size:14px!important;line-height:1.5!important;padding:13px 0 0!important;}.bb-footer-service{display:block!important;width:100%!important;font-size:12px!important;line-height:1.5!important;padding-top:17px!important;text-align:left!important;}.bb-footer-domain a{font-size:12px!important;line-height:1.5!important;}.bb-footer-domain{display:block!important;width:100%!important;font-size:12px!important;line-height:1.5!important;text-align:left!important;padding-top:7px!important;}.bb-site-arrow{display:inline!important;}}@media only screen and (max-width:350px){.bb-mobile-header{padding:19px 12px 16px!important}.bb-header-logo{width:89px!important}.bb-header-ticker,.bb-header-metric{font-size:12.5px!important}.bb-header-caption{font-size:10px!important}.bb-header-tagline,.bb-brand-name,.bb-brand-tagline{font-size:10.5px!important;letter-spacing:.7px!important}.bb-mobile-footer{height:300px!important;box-sizing:border-box!important;padding:26px 18px 26px!important;vertical-align:middle!important;}.bb-footer-logo{width:116px!important;max-width:100%!important;height:auto!important;}.bb-footer-social-link,.bb-footer-socials{font-size:12px!important;}.bb-footer-tagline{font-size:14px!important;line-height:1.5!important;padding:13px 0 0!important;}.bb-footer-service,.bb-footer-domain a{font-size:12px!important;line-height:1.5!important;}.bb-mobile-profile{padding:2px 14px 9px!important;}.bb-profile-copy{font-size:13px!important}}</style>';
   return {html:'<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>'+e(s.subject||'Email')+'</title>'+css+(isPreview&&!studioPreview?previewCss:'')+'</head><body bgcolor="'+page+'" style="margin:0;padding:0;background-color:'+page+';"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="'+page+'" style="background-color:'+page+';width:100%"><tr><td class="bb-wrap" align="center" style="padding:18px 12px;"><table class="bb-mail" role="presentation" width="'+w+'" cellpadding="0" cellspacing="0" border="0" bgcolor="'+paper+'" style="width:100%;max-width:'+w+'px;background-color:'+paper+';table-layout:fixed;">'+rows+'</table></td></tr></table></body></html>',subject:s.subject||'Email InveStar',warnings:[],edits:null};
  }
  function markSelected(){try{const d=frame.contentDocument;d?.querySelectorAll('[data-bb-id]').forEach(n=>n.classList.toggle('bb-active',n.dataset.bbId===selected))}catch{}}
@@ -3095,7 +3201,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
   if(object.type&&!['brandHeader','brandFooter'].includes(object.type)&&((type==='textarea')||/^title[123]$/.test(key)||(object.type==='snapshot'&&/^(?:label|value)[123]$/.test(key)))){
    const bar=group('bb-format'),hint=tag('small','bb-help','Pilih teks atau angka, lalu pilih warna.');let range=null;
    const capture=()=>{if(input.selectionEnd>input.selectionStart)range=[input.selectionStart,input.selectionEnd]};input.addEventListener('select',capture);input.addEventListener('pointerup',capture);input.addEventListener('keyup',capture);input.addEventListener('input',()=>{range=null});
-   for(const [name,color] of [['Merah',INK.red],['Hijau',INK.green],['Biru',INK.blue],['Hitam',INK.black],['Putih',INK.white],['Otomatis',null]]){
+   for(const [name,color] of [['Merah',INK.red],['Hijau',INK.green],['Biru',INK.blue],['Putih',INK.white],['Otomatis',null]]){
     const t=button(name,()=>{capture();if(!range){hint.textContent='Pilih teks atau angka terlebih dahulu.';return}const phrase=input.value.slice(...range);if(!phrase.trim()||phrase.length>500){hint.textContent='Pilih 1–500 karakter.';return}object.textFormats||={};const list=(object.textFormats[key]||[]).filter(r=>r.text!==phrase);if(color)list.push({text:phrase,color});object.textFormats[key]=list;record();persist();drawPreview();hint.textContent=color?'Warna diterapkan.':'Warna otomatis dipulihkan.';input.focus();input.setSelectionRange(...range)});
     if(color){t.style.color=color;t.style.backgroundColor=color===INK.white?'#18253D':'#FFFFFF'}t.addEventListener('pointerdown',event=>{capture();event.preventDefault()});bar.append(t);
    }wrap.append(bar,hint);
@@ -3104,7 +3210,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
  function colorControl(label,object,key,fallback='#FFFFFF'){
   const fixed=['page','paper','background'].includes(key);
   if(fixed){const n=tag('span','bb-help',object.type==='brandFooter'?'Biru navy · sesuai branding':(key==='page'?'Abu biru muda · gradasi':'Biru navy · gradasi website'));return labelControl(label,n)}
-  const choices=[['#1D4ED8','Biru'],['#B91C1C','Merah'],['#15803D','Hijau'],['#000000','Hitam'],['#FFFFFF','Putih']];
+  const choices=[['#1D4ED8','Biru'],['#B91C1C','Merah'],['#15803D','Hijau'],['#FFFFFF','Putih']];
   const input=tag('select');for(const [value,name] of choices){const option=tag('option','',name);option.value=value;input.append(option)}
   input.value=ink(object[key],ink(fallback,INK.black));input.style.color=input.value==='#FFFFFF'?'#000000':input.value;
   input.addEventListener('change',()=>{object[key]=input.value;input.style.color=input.value==='#FFFFFF'?'#000000':input.value;fieldChange();record();persist()});return labelControl(label,input);
@@ -3182,7 +3288,7 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
    const b=design.blocks.find(x=>x.id===row.dataset.bbId);
    row.querySelectorAll('.bb-row-tools').forEach(n=>n.remove());
    for(const node of row.querySelectorAll('[data-bb-edit]')){
-    const value=b?.[node.dataset.bbEdit],at=typeof value==='string'?source.indexOf(value):-1;
+    const field=node.dataset.bbEdit,value=b?._original?.[field]??b?.[field],at=typeof value==='string'?source.indexOf(value):-1;
     if(at>=0&&value){node.setAttribute('data-edit',String(edits.push({value,start:at})-1));node.setAttribute('contenteditable','plaintext-only');node.setAttribute('role','textbox');node.setAttribute('spellcheck','false')}
     node.removeAttribute('data-bb-edit');
    }
@@ -3196,6 +3302,14 @@ body.shared-block-mode.focus-preview #bbLibrary,body.shared-block-mode.focus-pre
  refreshSharedBlocks=function(){if(isClassic()){ensure();refreshUI();return}return originalRefresh()};
  sharedRestore=function(delta){return isClassic()?restore(delta):originalRestore(delta)};
  sharedButtons=function(){return isClassic()?updateHistory():originalButtons()};
+ window.campaignPlainText=()=>fromStudio().blocks.map(b=>{
+  if(b.type==='brandHeader')return b.ticker?'IDX: '+b.ticker:'InveStar Consulting';
+  if(b.type==='greeting')return b.label+' '+b.text;
+  if(b.type==='snapshot')return [1,2,3].filter(i=>b['label'+i]&&b['value'+i]).map(i=>b['label'+i]+': '+b['value'+i]).join(' | ');
+  if(b.type==='advisory')return [b.intro,...[1,2,3].filter(i=>b['title'+i]).map(i=>i+'. '+b['title'+i]+' – '+b['text'+i])].join('\n');
+  if(b.type==='brandFooter')return 'InveStar Consulting | Your End-to-End Capital Market Advisory\n'+[b.instagram,b.linkedin,b.whatsapp,b.website].filter(Boolean).join(' | ');
+  return [b.label,b.text,b.buttonLabel,b.url].filter(Boolean).join('\n');
+ }).filter(Boolean).join('\n\n').replace(/\*\*|\*|__|\^\^/g,'');
  window.blockBuilderPlainText=()=>{ensure();return state.blocks.map(b=>[b.ticker,b.metric,b.label,b.text,b.label1&&b.value1?b.label1+': '+b.value1:'',b.label2&&b.value2?b.label2+': '+b.value2:'',b.label3&&b.value3?b.label3+': '+b.value3:'',b.intro,b.title1,b.text1,b.title2,b.text2,b.title3,b.text3,b.period1,b.day1,b.weekday1,b.period2,b.day2,b.weekday2,b.duration,b.durationUnit,b.buttonLabel,b.left,b.right,b.alt,b.url,b.instagram,b.linkedin,b.whatsapp,b.website].filter(Boolean).join('\n')).filter(Boolean).join('\n\n')};
  mode.addEventListener('change',activate);
  document.addEventListener('keydown',event=>{if(!isClassic()||!(event.ctrlKey||event.metaKey)||!['z','y'].includes(event.key.toLowerCase()))return;if(event.target.closest('#bbInspector input,#bbInspector textarea,#bbSubject'))event.stopImmediatePropagation()},true);
